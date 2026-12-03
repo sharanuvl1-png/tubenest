@@ -13,8 +13,6 @@ android {
         targetSdk = 34
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
         versionName = "1.0." + (System.getenv("VERSION_CODE") ?: "1")
-        // yt-dlp, Python and ffmpeg are native: phones are arm64, older ones armv7.
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     splits {
