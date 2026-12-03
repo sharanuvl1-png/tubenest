@@ -1,0 +1,82 @@
+{
+  "name": "tubenest",
+  "productName": "TubeNest",
+  "version": "1.0.0",
+  "description": "Personal YouTube and Shorts downloader",
+  "author": "sharanuvl1-png",
+  "license": "GPL-3.0",
+  "main": "main.js",
+  "scripts": {
+    "prepare-web": "node -e \"require('fs').mkdirSync('web',{recursive:true});require('fs').copyFileSync('../app/src/main/assets/web/index.html','web/index.html')\"",
+    "start": "npm run prepare-web && electron .",
+    "dist": "npm run prepare-web && electron-builder --publish never"
+  },
+  "dependencies": {
+    "extract-zip": "2.0.1",
+    "ffmpeg-static": "5.2.0"
+  },
+  "devDependencies": {
+    "electron": "37.10.3",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.sharan.tubenest",
+    "productName": "TubeNest",
+    "files": [
+      "main.js",
+      "preload.js",
+      "engine.js",
+      "web/**",
+      "build/icon.png",
+      "node_modules/**"
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "TubeNest-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TubeNest",
+      "runAfterFinish": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.video",
+      "identity": "-",
+      "artifactName": "TubeNest-mac.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "TubeNest.${ext}"
+    }
+  }
+}

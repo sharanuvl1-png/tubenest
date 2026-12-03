@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140B22">
+<title>Get TubeNest</title>
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#140B22;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--text:#FFF4EC;--mute:#B9A8CF;--grad:linear-gradient(120deg,#FF5E62 0%,#E0457B 45%,#FFB347 100%)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.4;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:28px 16px 60px}
+.top{display:flex;align-items:center;gap:12px}
+.top img{width:52px;height:52px}
+.top b{font-size:26px;letter-spacing:-.5px}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.05;letter-spacing:-1.5px;margin:34px 0 12px}
+h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mute);font-size:18px;max-width:560px;margin:0 0 26px}
+.btn{display:inline-flex;align-items:center;gap:12px;padding:18px 26px;border-radius:18px;background:var(--grad);color:#fff;font-weight:800;font-size:18px;text-decoration:none;box-shadow:0 12px 34px rgba(224,69,123,.45)}
+.btn small{display:block;font-weight:600;font-size:12.5px;opacity:.9}
+.alt{margin-top:14px;color:var(--mute);font-size:14px}
+.alt a{color:var(--text)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:34px 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--grad);font-weight:800;font-size:14px;margin-bottom:8px}
+.step p{margin:0;color:var(--mute);font-size:14.5px}
+.step b{color:var(--text)}
+.shots{display:flex;gap:14px;overflow-x:auto;padding:6px 0 14px;scroll-snap-type:x mandatory}
+.shots img{height:440px;border-radius:26px;border:1px solid var(--line);scroll-snap-align:center;flex:none}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:28px 0}
+.feat div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:14.5px;color:var(--mute)}
+.feat b{display:block;color:var(--text);font-size:15.5px}
+.note{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:18px;margin-top:30px}
+@media(max-width:600px){.shots img{height:380px}.btn{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<div class="blob" style="width:340px;height:340px;background:#FF5E62;top:-100px;left:-100px"></div>
+<div class="blob" style="width:300px;height:300px;background:#7B2FF7;top:40%;right:-140px"></div>
+<div class="wrap">
+  <div class="top"><img src="icon.png" alt=""><b>TubeNest</b></div>
+  <h1>Save YouTube videos, <span>Shorts</span> and music.</h1>
+  <p class="lead">One link, a pile of links, or a whole playlist. Up to 4K. Runs on your own phone or laptop.</p>
+
+  <a class="btn" id="get" href="#"><span style="font-size:26px">⬇</span><span><span id="getTxt">Download TubeNest</span><small id="getSub"></small></span></a>
+  <div class="alt" id="others"></div>
+
+  <div class="steps" id="steps"></div>
+
+  <div class="shots"><img src="s1.png" alt="Grab screen"><img src="s2.png" alt="Queue"><img src="s3.png" alt="Library"></div>
+
+  <div class="feat">
+    <div><b>🎬 Up to 4K</b>Best, 4K, 1080p, 720p, 480p or 360p. Only real options are shown.</div>
+    <div><b>📋 Batch</b>Paste many links, even inside messy text. Every YouTube link is found.</div>
+    <div><b>📃 Playlists & channels</b>A whole playlist, or every Short from a channel.</div>
+    <div><b>⚡ Shorts</b>Share a Short from YouTube straight into TubeNest.</div>
+    <div><b>🎧 Audio only</b>MP3 or M4A with cover art.</div>
+    <div><b>💬 Subtitles & no sponsors</b>English/Hindi subtitles built in; sponsor bits cut out.</div>
+    <div><b>🔄 Stays working</b>The download engine updates itself daily, and the app tells you when a new version is out.</div>
+    <div><b>🪺 Library</b>Search, filter, play, share or delete what you saved.</div>
+  </div>
+
+  <p class="note">Personal use only. YouTube Premium covers offline viewing inside the YouTube app; downloading files is against YouTube's Terms of Service, so only save what you have the right to keep. Open source: <a style="color:var(--text)" href="https://github.com/sharanuvl1-png/tubenest">source code</a>.</p>
+</div>
+<script>
+const base = 'https://github.com/sharanuvl1-png/tubenest/releases/latest/download/';
+const P = {
+  android: { file:'TubeNest.apk', label:'Download for Android', sub:'About 55 MB · Android 7 or newer',
+    steps:['Tap the button. Chrome downloads <b>TubeNest.apk</b>.','Tap <b>Open</b>. If asked, allow <b>Chrome</b> to install apps, then go back.','Tap <b>Install</b>. TubeNest appears with your other apps.'] },
+  windows: { file:'TubeNest-Setup.exe', label:'Download for Windows', sub:'Windows 10 or 11 · 64-bit',
+    steps:['Click the button and open <b>TubeNest-Setup.exe</b>.','If a blue "Windows protected your PC" box appears, click <b>More info → Run anyway</b>.','It installs in seconds and opens. There is a Desktop shortcut too.'] },
+  mac: { file:'TubeNest-mac.dmg', label:'Download for Mac', sub:'Apple silicon (M1 or newer)',
+    steps:['Click the button and open <b>TubeNest-mac.dmg</b>.','Drag TubeNest into <b>Applications</b>.','First time only: right-click TubeNest → <b>Open</b>, or System Settings → Privacy & Security → <b>Open Anyway</b>.'] },
+};
+const ua = navigator.userAgent;
+const me = /Android/i.test(ua) ? 'android' : /Mac/i.test(ua) && !/iPhone|iPad/.test(ua) ? 'mac' : /iPhone|iPad/.test(ua) ? 'ios' : 'windows';
+const pick = me === 'ios' ? 'android' : me;
+const p = P[pick];
+document.getElementById('get').href = base + p.file;
+document.getElementById('getTxt').textContent = p.label;
+document.getElementById('getSub').textContent = p.sub;
+document.getElementById('steps').innerHTML = p.steps.map((s,i)=>`<div class="step"><i>${i+1}</i><p>${s}</p></div>`).join('');
+document.getElementById('others').innerHTML = (me==='ios' ? 'iPhone isn\'t supported (Apple doesn\'t allow apps like this). ' : '') + 'Also for: ' +
+  Object.entries(P).filter(([k])=>k!==pick).map(([k,v])=>`<a href="${base+v.file}">${v.label.replace('Download for ','')}</a>`).join(' · ');
+</script>
+</body>
+</html>

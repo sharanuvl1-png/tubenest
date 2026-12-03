@@ -165,8 +165,24 @@ nav .cnt.on{display:grid}
 .toast{position:fixed;left:50%;bottom:calc(var(--nav) + 28px);transform:translate(-50%,20px);background:#FFF4EC;color:#140B22;font-weight:700;padding:10px 16px;border-radius:14px;z-index:30;opacity:0;transition:all .3s;max-width:88%;text-align:center;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .egg{position:fixed;z-index:40;font-size:26px;pointer-events:none;animation:fly .9s cubic-bezier(.5,0,.6,1) forwards}
+/* laptop / wide screens */
+@media (min-width:760px){
+  .app{max-width:760px;margin:0 auto;width:100%}
+  nav{left:50%;right:auto;width:560px;transform:translateX(-50%)}
+  .lib{grid-template-columns:repeat(3,1fr)}
+  h2{font-size:30px}
+}
+.drop{position:fixed;inset:12px;z-index:50;border:3px dashed var(--coral);border-radius:28px;background:rgba(20,11,34,.85);display:none;place-items:center;font-size:22px;font-weight:800;text-align:center}
+.drop.on{display:grid}
+.folders{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 14px}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.3) rotate(320deg);opacity:.2}}
 .hide{display:none!important}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.24);background-clip:padding-box}
+.update{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:18px;background:linear-gradient(120deg,rgba(75,227,172,.18),rgba(108,198,255,.18));border:1px solid rgba(75,227,172,.45)}
+.update b{display:block}
 </style>
 </head>
 <body>
@@ -181,6 +197,7 @@ nav .cnt.on{display:grid}
   <main id="main">
     <!-- ============ GRAB ============ -->
     <section class="screen on" id="s-grab">
+      <div class="update hide" id="updBanner"><div style="font-size:26px">🎁</div><div style="flex:1"><b>New TubeNest version</b><span class="small muted" id="updTxt"></span></div><button class="mini hot" id="updGet">Update</button></div>
       <h2 id="hello">What are we saving?</h2>
       <p class="sub">Videos, Shorts, playlists or just the music.</p>
 
@@ -261,7 +278,7 @@ nav .cnt.on{display:grid}
 
       <div class="card tip" style="margin-top:16px">
         <div class="em">💡</div>
-        <div>Fastest way: in the YouTube app tap <b>Share</b> on any video or Short, then pick <b>TubeNest</b>.</div>
+        <div id="tipTxt">Fastest way: in the YouTube app tap <b>Share</b> on any video or Short, then pick <b>TubeNest</b>.</div>
       </div>
     </section>
 
@@ -275,7 +292,8 @@ nav .cnt.on{display:grid}
     <!-- ============ LIBRARY ============ -->
     <section class="screen" id="s-lib">
       <h2>Your nest</h2>
-      <p class="sub">Saved to <b>Movies/TubeNest</b> and <b>Music/TubeNest</b> on your phone.</p>
+      <p class="sub" id="libSub">Saved to <b>Movies/TubeNest</b> and <b>Music/TubeNest</b> on your phone.</p>
+      <div class="folders hide" id="libFolders"><button class="mini" data-k="video">📂 Open videos folder</button><button class="mini" data-k="audio">📂 Open music folder</button></div>
       <div class="stats" id="stats"></div>
       <div class="field" style="margin-bottom:12px"><input id="libSearch" placeholder="Search your downloads"><span style="width:8px"></span></div>
       <div class="chips" id="libChips">
@@ -306,6 +324,11 @@ nav .cnt.on{display:grid}
           <button class="mini hot" id="updBtn">Update engine</button></div>
         <p class="small muted" style="margin:10px 0 0">YouTube changes often. If downloads start failing, tap Update engine. It also updates itself once a day.</p>
       </div>
+      <div class="card hide" id="dlFolder">
+        <div class="label">Where files go</div>
+        <div class="small muted" id="dlPaths"></div>
+        <div class="row" style="margin-top:10px"><button class="mini" data-k="video">📂 Videos folder</button><button class="mini" data-k="audio">📂 Music folder</button></div>
+      </div>
       <div class="card small muted">
         <b style="color:var(--text)">About</b><br>
         TubeNest <span id="appVer"></span> · personal use only. YouTube Premium covers offline viewing inside the YouTube app; saving files is against YouTube's terms, so only save what you have the right to keep.
@@ -328,6 +351,7 @@ nav .cnt.on{display:grid}
 <script>
 /* ---------------- Bridge (phone) or demo mode (browser preview) ---------------- */
 const demo = !window.TN;
+const DESK = !!(window.TN && typeof window.TN.platform === 'function' && window.TN.platform() === 'desktop');
 const TN = window.TN || makeDemo();
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -608,7 +632,7 @@ function openItem(id){
   let h = `<div style="font-weight:800;font-size:17px;margin:0 6px 4px">${esc(x.title)}</div><div class="small muted" style="margin:0 6px 10px">${esc((files[0]||{}).path||'')}</div>`;
   if (files.length>1) h += files.slice(0,30).map((f,i)=>`<button class="sbtn" data-a="playi" data-i="${i}"><span class="e">▶</span><span style="text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span></button>`).join('');
   else h += `<button class="sbtn" data-a="play"><span class="e">▶️</span>Play</button>`;
-  h += `<button class="sbtn" data-a="share"><span class="e">📤</span>Share${files.length>1?' first file':''}</button>
+  h += `<button class="sbtn" data-a="share"><span class="e">${DESK?'📂':'📤'}</span>${DESK?'Show in folder':'Share'}${files.length>1?' (first file)':''}</button>
         <button class="sbtn" data-a="yt"><span class="e">↗️</span>Open on YouTube</button>
         <button class="sbtn" data-a="again"><span class="e">↻</span>Download again</button>
         <button class="sbtn" data-a="del" style="color:#FF9A9A"><span class="e">🗑️</span>Delete from phone</button>`;
@@ -681,6 +705,60 @@ window.tnEvent = ev => {
     if (S.auto) setTimeout(()=>$('#goBtn').click(), 300);
   }
 };
+
+/* ---------------- Laptop extras ---------------- */
+if (DESK){
+  $('#tipTxt').innerHTML = 'Fastest way: copy a YouTube link anywhere and press <b>Ctrl+V</b> (⌘V on Mac) in TubeNest, or drag a link onto this window. Many links at once go straight to Batch.';
+  try{
+    const f = JSON.parse(TN.folders());
+    $('#libSub').innerHTML = `Videos go to <b>${esc(f.video)}</b>, audio to <b>${esc(f.audio)}</b>.`;
+    $('#dlPaths').innerHTML = `Video: ${esc(f.video)}<br>Audio: ${esc(f.audio)}`;
+  }catch(e){}
+  $('#libFolders').classList.remove('hide'); $('#dlFolder').classList.remove('hide');
+  $$('#libFolders .mini, #dlFolder .mini').forEach(b=>b.onclick=()=>TN.openFolder(b.dataset.k));
+  window.tnLibChanged = loadLib;
+}
+// Paste or drop a link anywhere (laptop and browser).
+function takeText(t){
+  const l = findLinks(t); if (!l.length) return false;
+  window.tnEvent({type:'share', text:l.join('\n')}); return true;
+}
+document.addEventListener('paste', e=>{
+  const tag = (document.activeElement||{}).tagName;
+  if (tag==='INPUT' || tag==='TEXTAREA') return;
+  if (takeText(e.clipboardData.getData('text'))) e.preventDefault();
+});
+const drop = document.createElement('div'); drop.className='drop'; drop.innerHTML='🥚<br>Drop YouTube links here'; document.body.appendChild(drop);
+let dragN=0;
+document.addEventListener('dragenter', e=>{ e.preventDefault(); dragN++; drop.classList.add('on') });
+document.addEventListener('dragleave', ()=>{ if(--dragN<=0){ dragN=0; drop.classList.remove('on') } });
+document.addEventListener('dragover', e=>e.preventDefault());
+document.addEventListener('drop', e=>{
+  e.preventDefault(); dragN=0; drop.classList.remove('on');
+  const t = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain') || e.dataTransfer.getData('text');
+  if (!takeText(t)) toast('No YouTube link in that');
+});
+
+/* ---------------- App updates (from GitHub releases) ---------------- */
+async function checkAppUpdate(){
+  if (demo) return;
+  try{
+    const mine = +(String(TN.version()).split('.').pop()) || 0;
+    const r = await fetch('https://api.github.com/repos/sharanuvl1-png/tubenest/releases/latest', {cache:'no-store'});
+    if (!r.ok) return;
+    const rel = await r.json();
+    const latest = +((rel.tag_name||'').replace(/\D/g,'')) || 0;
+    if (!mine || latest <= mine) return;
+    const ua = navigator.userAgent;
+    const name = !DESK ? 'TubeNest.apk' : /Mac/.test(ua) ? 'TubeNest-mac.dmg' : /Windows/.test(ua) ? 'TubeNest-Setup.exe' : 'TubeNest.AppImage';
+    const asset = (rel.assets||[]).find(a=>a.name===name);
+    if (!asset) return;
+    $('#updTxt').textContent = `Build ${latest} is ready (you have ${mine}). Your downloads and library stay.`;
+    $('#updBanner').classList.remove('hide');
+    $('#updGet').onclick = ()=>{ TN.openUrl(asset.browser_download_url); toast(DESK ? 'Downloading the installer…' : 'Downloading… then tap it to install'); };
+  }catch(e){}
+}
+setTimeout(checkAppUpdate, 2500);
 
 /* ---------------- Start ---------------- */
 const h=new Date().getHours();
