@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- egg -->
+    <path android:fillColor="#FFF4E6"
+        android:pathData="M54,26 C66,26 74,42 74,54 C74,65 65,72 54,72 C43,72 34,65 34,54 C34,42 42,26 54,26 Z" />
+    <!-- down arrow inside egg -->
+    <path android:fillColor="#E0457B"
+        android:pathData="M50,38 L58,38 L58,51 L64,51 L54,62 L44,51 L50,51 Z" />
+    <!-- nest bowl -->
+    <path android:fillColor="#FFB347"
+        android:pathData="M28,60 L80,60 C79,74 68,82 54,82 C40,82 29,74 28,60 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#C9781F" android:strokeWidth="2"
+        android:pathData="M32,66 C44,70 64,70 76,66 M35,72 C46,76 62,76 73,72" />
+</vector>

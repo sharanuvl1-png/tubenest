@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#140B22</color>
+    <color name="ic_bg">#1B0F2E</color>
+    <style name="Theme.TubeNest" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="colorPrimary">#FF5E62</item>
+        <item name="colorAccent">#FFB347</item>
+    </style>
+</resources>

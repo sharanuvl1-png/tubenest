@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#140B22">
+<title>TubeNest</title>
+<style>
+:root{
+  --bg:#140B22; --bg2:#1D1030; --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.10);
+  --line:rgba(255,255,255,.12); --text:#FFF4EC; --mute:#B9A8CF; --dim:#7E6C96;
+  --coral:#FF5E62; --pink:#E0457B; --amber:#FFB347; --mint:#4BE3AC; --sky:#6CC6FF; --red:#FF6B6B;
+  --grad:linear-gradient(120deg,#FF5E62 0%,#E0457B 45%,#FFB347 100%);
+  --r:20px; --nav:74px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--text)}
+.blobs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blobs i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.45;animation:float 18s ease-in-out infinite alternate}
+.blobs i:nth-child(1){width:320px;height:320px;background:#FF5E62;top:-90px;left:-80px}
+.blobs i:nth-child(2){width:280px;height:280px;background:#7B2FF7;top:30%;right:-120px;animation-delay:-6s}
+.blobs i:nth-child(3){width:260px;height:260px;background:#FFB347;bottom:-120px;left:10%;opacity:.25;animation-delay:-12s}
+@keyframes float{to{transform:translate(40px,60px) scale(1.15)}}
+
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:16px 16px 6px}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 20px rgba(255,94,98,.35)}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.5px}
+.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{margin-left:auto;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.dot.ok{background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.dot.bad{background:var(--red);box-shadow:0 0 10px var(--red)}
+.dot.spin{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+
+main{flex:1;overflow-y:auto;padding:6px 16px calc(var(--nav) + 24px);scroll-behavior:smooth}
+.screen{display:none;animation:in .28s ease}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h2{font-size:26px;margin:10px 0 4px;letter-spacing:-.6px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:16px}
+.seg button{position:relative;z-index:1;padding:10px 0;font-weight:600;color:var(--mute);border-radius:12px;transition:color .2s}
+.seg button.on{color:#fff}
+.seg .ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:12px;background:var(--grad);transition:transform .3s cubic-bezier(.5,1.6,.4,1);box-shadow:0 4px 16px rgba(224,69,123,.4)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.field{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border:1.5px solid var(--line);border-radius:16px;padding:6px 6px 6px 14px;transition:border .2s}
+.field:focus-within{border-color:var(--pink)}
+.field input{flex:1;min-width:0;background:none;border:0;outline:0;padding:10px 0;font-size:15px}
+.iconbtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--card2);flex:none}
+.iconbtn:active{transform:scale(.92)}
+textarea{width:100%;min-height:130px;resize:vertical;background:rgba(0,0,0,.25);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;outline:0}
+textarea:focus{border-color:var(--pink)}
+.row{display:flex;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.muted{color:var(--mute)} .small{font-size:12.5px}
+
+.preview{display:flex;gap:12px;align-items:flex-start}
+.thumb{position:relative;flex:none;width:132px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#3a1c71,#d76d77)}
+.thumb.short{width:84px;aspect-ratio:9/16}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.75);font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px}
+.badge.short{left:6px;right:auto;top:6px;bottom:auto;background:var(--coral)}
+.ptitle{font-weight:700;font-size:15.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--card) 0%,var(--card2) 50%,var(--card) 100%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+.kind{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:12px;text-align:left;transition:all .2s}
+.kind .k1{font-size:22px} .kind .k2{font-weight:700;margin-top:4px} .kind .k3{font-size:12px;color:var(--mute)}
+.kind.on{border-color:transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,var(--grad) border-box;box-shadow:0 6px 22px rgba(255,94,98,.25)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:13.5px;transition:all .15s}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.chip:disabled{opacity:.3;text-decoration:line-through}
+.label{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:6px 0 8px}
+
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.toggle+.toggle{border-top:1px solid var(--line)}
+.sw{position:relative;width:48px;height:28px;border-radius:99px;background:var(--card2);transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.5,1.6,.4,1)}
+.sw.on{background:var(--grad)} .sw.on::after{transform:translateX(20px)}
+
+.go{position:relative;width:100%;padding:17px;border-radius:18px;background:var(--grad);font-weight:800;font-size:17px;color:#fff;box-shadow:0 10px 30px rgba(224,69,123,.45);overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s}
+.go:active{transform:scale(.97)}
+.go:disabled{filter:grayscale(.8) brightness(.7);box-shadow:none}
+.go::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:gl 3s infinite}
+@keyframes gl{60%,100%{transform:translateX(100%)}}
+.go.pop{animation:pop .5s}
+@keyframes pop{30%{transform:scale(1.06)}60%{transform:scale(.97)}}
+
+.found{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:240px;overflow:auto}
+.fitem{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(0,0,0,.2);border-radius:12px;font-size:13px}
+.fitem span:not(.tag){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--card2);color:var(--text);flex:none}
+.tag.s{background:var(--coral)} .tag.p{background:#7B2FF7}
+.x{opacity:.6;padding:2px 6px}
+
+.tip{display:flex;gap:12px;align-items:center;font-size:13.5px;color:var(--mute)}
+.tip .em{font-size:26px}
+
+/* queue */
+.job{display:flex;gap:12px;align-items:center}
+.job .thumb{width:96px}
+.job .info{flex:1;min-width:0}
+.job .t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job .st{font-size:12.5px;color:var(--mute);margin:3px 0 7px}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--grad);background-size:200% 100%;animation:mv 2s linear infinite;transition:width .4s}
+@keyframes mv{to{background-position:-200% 0}}
+.job.done .bar i{background:var(--mint);animation:none}
+.job.error .bar i{background:var(--red);animation:none}
+.job.cancelled{opacity:.55}
+.jact{display:flex;gap:6px;margin-top:8px}
+.mini{padding:6px 12px;border-radius:10px;background:var(--card2);font-size:12.5px;font-weight:700}
+.mini.hot{background:var(--grad)}
+.err{color:#FFB0B0;font-size:12.5px;margin-top:6px}
+
+.empty{text-align:center;padding:50px 20px;color:var(--mute)}
+.empty .big{font-size:64px;margin-bottom:6px;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-6deg)}}
+
+/* library */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:18px;white-space:nowrap} .stat span{font-size:11.5px;color:var(--mute)}
+.lib{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.li{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:left}
+.li .thumb{width:100%;border-radius:0}
+.li .thumb.short{width:100%;aspect-ratio:16/9}
+.li .thumb.short img{object-fit:contain;background:#000}
+.li .b{padding:9px 10px 10px}
+.li .t{font-weight:700;font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.li .m{font-size:11.5px;color:var(--mute);margin-top:4px}
+.play{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .2s}
+.li:active .play{opacity:1}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:#22143A;border-radius:24px 24px 0 0;padding:10px 16px 26px;transform:translateY(105%);transition:transform .3s cubic-bezier(.3,1.2,.5,1)}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sbtn{display:flex;width:100%;align-items:center;gap:14px;padding:14px 6px;font-weight:600;border-radius:12px}
+.sbtn:active{background:var(--card)}
+.sbtn .e{font-size:20px;width:26px;text-align:center}
+
+/* settings */
+select{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;outline:0}
+select option{background:#22143A}
+
+nav{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;height:var(--nav);display:grid;grid-template-columns:repeat(4,1fr);background:rgba(34,20,58,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--dim);transition:color .2s}
+nav button svg{width:24px;height:24px;transition:transform .3s cubic-bezier(.5,1.8,.4,1)}
+nav button.on{color:var(--text)}
+nav button.on svg{transform:translateY(-2px) scale(1.12);color:var(--coral)}
+nav .cnt{position:absolute;top:10px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--coral);color:#fff;font-size:10.5px;display:none;place-items:center}
+nav .cnt.on{display:grid}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 28px);transform:translate(-50%,20px);background:#FFF4EC;color:#140B22;font-weight:700;padding:10px 16px;border-radius:14px;z-index:30;opacity:0;transition:all .3s;max-width:88%;text-align:center;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.egg{position:fixed;z-index:40;font-size:26px;pointer-events:none;animation:fly .9s cubic-bezier(.5,0,.6,1) forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.3) rotate(320deg);opacity:.2}}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i></div>
+<div class="app">
+  <header>
+    <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3c3 0 5 4 5 7.2C17 13 15 15 12 15s-5-2-5-4.8C7 7 9 3 12 3z" fill="#FFF4E6"/><path d="M11 6h2v3.2h1.6L12 12 9.4 9.2H11z" fill="#E0457B"/><path d="M4 13h16c-.3 4-3.6 7-8 7s-7.7-3-8-7z" fill="#FFF4E6" opacity=".9"/></svg></div>
+    <div class="brand">Tube<b>Nest</b></div>
+    <div class="pill" id="enginePill"><span class="dot spin" id="engDot"></span><span id="engTxt">Warming up</span></div>
+  </header>
+
+  <main id="main">
+    <!-- ============ GRAB ============ -->
+    <section class="screen on" id="s-grab">
+      <h2 id="hello">What are we saving?</h2>
+      <p class="sub">Videos, Shorts, playlists or just the music.</p>
+
+      <div class="seg" id="modeSeg">
+        <div class="ind" id="segInd"></div>
+        <button class="on" data-mode="single">Single</button>
+        <button data-mode="batch">Batch</button>
+        <button data-mode="playlist">Playlist</button>
+      </div>
+
+      <!-- single -->
+      <div id="m-single">
+        <div class="card">
+          <div class="field">
+            <input id="url" inputmode="url" autocomplete="off" placeholder="Paste a YouTube or Shorts link">
+            <button class="iconbtn" id="pasteBtn" aria-label="Paste"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></button>
+          </div>
+          <div id="pv" class="hide" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <!-- batch -->
+      <div id="m-batch" class="hide">
+        <div class="card">
+          <textarea id="batchTxt" placeholder="Paste lots of links here, one per line. Messy text is fine too: TubeNest picks out every YouTube link."></textarea>
+          <div class="row between" style="margin-top:10px">
+            <span class="small muted" id="batchCount">No links yet</span>
+            <div class="row">
+              <button class="mini" id="batchPaste">Paste</button>
+              <button class="mini" id="batchClear">Clear</button>
+            </div>
+          </div>
+          <div class="found" id="batchList"></div>
+        </div>
+      </div>
+
+      <!-- playlist -->
+      <div id="m-playlist" class="hide">
+        <div class="card">
+          <div class="field">
+            <input id="plUrl" inputmode="url" autocomplete="off" placeholder="Playlist, channel or channel/shorts link">
+            <button class="iconbtn" id="plPaste" aria-label="Paste"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></button>
+          </div>
+          <p class="small muted" style="margin:10px 2px 0">Tip: <b>youtube.com/@channel/shorts</b> grabs every Short from a channel.</p>
+          <div id="plv" class="hide" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <!-- format -->
+      <div class="card">
+        <div class="kinds">
+          <button class="kind on" data-kind="video"><div class="k1">🎬</div><div class="k2">Video</div><div class="k3">MP4 with sound</div></button>
+          <button class="kind" data-kind="audio"><div class="k1">🎧</div><div class="k2">Audio only</div><div class="k3">Music, podcasts</div></button>
+        </div>
+        <div id="vq">
+          <div class="label">Quality</div>
+          <div class="chips" id="qChips">
+            <button class="chip" data-q="best">Best</button>
+            <button class="chip" data-q="2160">4K</button>
+            <button class="chip" data-q="1080">1080p</button>
+            <button class="chip" data-q="720">720p</button>
+            <button class="chip" data-q="480">480p</button>
+            <button class="chip" data-q="360">360p</button>
+          </div>
+        </div>
+        <div id="aq" class="hide">
+          <div class="label">Format</div>
+          <div class="chips" id="aChips">
+            <button class="chip" data-a="mp3">MP3</button>
+            <button class="chip" data-a="m4a">M4A (original sound, no re-encode)</button>
+          </div>
+        </div>
+        <div class="toggle" id="tSubsRow"><div><div style="font-weight:600">Subtitles</div><div class="small muted">English / Hindi, built into the video</div></div><button class="sw" id="tSubs"></button></div>
+        <div class="toggle"><div><div style="font-weight:600">Skip sponsors</div><div class="small muted">Cuts sponsor and "subscribe" bits (SponsorBlock)</div></div><button class="sw" id="tSponsor"></button></div>
+      </div>
+
+      <button class="go" id="goBtn" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="goTxt">Paste a link first</span></button>
+
+      <div class="card tip" style="margin-top:16px">
+        <div class="em">💡</div>
+        <div>Fastest way: in the YouTube app tap <b>Share</b> on any video or Short, then pick <b>TubeNest</b>.</div>
+      </div>
+    </section>
+
+    <!-- ============ QUEUE ============ -->
+    <section class="screen" id="s-queue">
+      <div class="row between"><h2>Queue</h2><button class="mini" id="clearDone">Clear finished</button></div>
+      <p class="sub" id="qSub">Downloads keep going in the background.</p>
+      <div id="jobs"></div>
+    </section>
+
+    <!-- ============ LIBRARY ============ -->
+    <section class="screen" id="s-lib">
+      <h2>Your nest</h2>
+      <p class="sub">Saved to <b>Movies/TubeNest</b> and <b>Music/TubeNest</b> on your phone.</p>
+      <div class="stats" id="stats"></div>
+      <div class="field" style="margin-bottom:12px"><input id="libSearch" placeholder="Search your downloads"><span style="width:8px"></span></div>
+      <div class="chips" id="libChips">
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="video">Videos</button>
+        <button class="chip" data-f="short">Shorts</button>
+        <button class="chip" data-f="audio">Audio</button>
+      </div>
+      <div class="lib" id="lib"></div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="screen" id="s-set">
+      <h2>Settings</h2>
+      <p class="sub">Your defaults for every new download.</p>
+      <div class="card">
+        <div class="toggle"><div style="font-weight:600">Default video quality</div>
+          <select id="defQ"><option value="best">Best</option><option value="2160">4K</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></div>
+        <div class="toggle"><div style="font-weight:600">Default audio format</div>
+          <select id="defA"><option value="mp3">MP3</option><option value="m4a">M4A</option></select></div>
+        <div class="toggle"><div style="font-weight:600">Subtitles on by default</div><button class="sw" id="defSubs"></button></div>
+        <div class="toggle"><div style="font-weight:600">Skip sponsors by default</div><button class="sw" id="defSponsor"></button></div>
+        <div class="toggle"><div><div style="font-weight:600">Auto-grab shared links</div><div class="small muted">Share from YouTube starts the download straight away</div></div><button class="sw" id="defAuto"></button></div>
+      </div>
+      <div class="card">
+        <div class="label">Download engine (yt-dlp)</div>
+        <div class="row between"><div><div style="font-weight:700" id="engVer">…</div><div class="small muted" id="engWhen"></div></div>
+          <button class="mini hot" id="updBtn">Update engine</button></div>
+        <p class="small muted" style="margin:10px 0 0">YouTube changes often. If downloads start failing, tap Update engine. It also updates itself once a day.</p>
+      </div>
+      <div class="card small muted">
+        <b style="color:var(--text)">About</b><br>
+        TubeNest <span id="appVer"></span> · personal use only. YouTube Premium covers offline viewing inside the YouTube app; saving files is against YouTube's terms, so only save what you have the right to keep.
+      </div>
+    </section>
+  </main>
+
+  <nav id="nav">
+    <button class="on" data-s="grab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Grab</button>
+    <button data-s="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>Queue<span class="cnt" id="qCnt">0</span></button>
+    <button data-s="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11h18c-.4 5-4.4 9-9 9s-8.6-4-9-9z"/><path d="M12 3c2.5 0 4 3 4 5.5S14.2 11 12 11s-4-1-4-2.5S9.5 3 12 3z"/></svg>Library</button>
+    <button data-s="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- Bridge (phone) or demo mode (browser preview) ---------------- */
+const demo = !window.TN;
+const TN = window.TN || makeDemo();
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('tn_'+k); return v == null ? d : JSON.parse(v) }catch(e){ return d } },
+  set(k, v){ try{ localStorage.setItem('tn_'+k, JSON.stringify(v)) }catch(e){} }
+};
+const S = {
+  mode: 'single', kind: 'video',
+  quality: store.get('q','best'), audio: store.get('a','mp3'),
+  subs: store.get('subs',false), sponsor: store.get('sponsor',false), auto: store.get('auto',false),
+  info: null, probing: false, probeId: 0, pl: null, batch: [], jobs: [], lib: [], filter: 'all', screen: 'grab'
+};
+
+/* ---------------- URL helpers ---------------- */
+const YT_RE = /(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?[^\s]*?v=[\w-]{11}[^\s]*|shorts\/[\w-]{11}[^\s]*|live\/[\w-]{11}[^\s]*|embed\/[\w-]{11}|playlist\?[^\s]*list=[\w-]+[^\s]*|@[\w.\-]+(?:\/(?:shorts|videos|streams))?|channel\/[\w-]+(?:\/(?:shorts|videos))?)|youtu\.be\/[\w-]{11}[^\s]*)/gi;
+function findLinks(text){
+  const out = [], seen = new Set();
+  for (const m of (text||'').matchAll(YT_RE)){
+    let u = m[0].replace(/[),.;!]+$/,'');
+    if (!/^https?:/i.test(u)) u = 'https://' + u;
+    const key = vidKey(u);
+    if (!seen.has(key)){ seen.add(key); out.push(u) }
+  }
+  return out;
+}
+function vidKey(u){
+  const m = u.match(/(?:v=|shorts\/|youtu\.be\/|live\/|embed\/)([\w-]{11})/);
+  return m ? m[1] : u.toLowerCase();
+}
+const isShort = u => /\/shorts\//i.test(u);
+const isList = u => /[?&]list=|\/playlist|\/@|\/channel\//i.test(u) && !/[?&]v=|youtu\.be\/|\/shorts\/[\w-]{11}/i.test(u);
+function fmtDur(s){ s = Math.round(s||0); if(!s) return ''; const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h? h+':'+String(m).padStart(2,'0') : m)+':'+String(x).padStart(2,'0') }
+function fmtNum(n){ n=+n||0; if(n>=1e7) return (n/1e7).toFixed(1)+' Cr'; if(n>=1e5) return (n/1e5).toFixed(1)+' L'; if(n>=1e3) return (n/1e3).toFixed(1)+'K'; return ''+n }
+function fmtSize(b){ b=+b||0; if(b>=1073741824) return (b/1073741824).toFixed(2)+' GB'; if(b>=1048576) return (b/1048576).toFixed(1)+' MB'; return Math.max(1,Math.round(b/1024))+' KB' }
+function fmtEta(s){ if(s==null||s<0) return ''; if(s<60) return s+'s left'; return Math.round(s/60)+' min left' }
+function ago(t){ const d=(Date.now()-t)/1000; if(d<60) return 'just now'; if(d<3600) return Math.floor(d/60)+' min ago'; if(d<86400) return Math.floor(d/3600)+' h ago'; return Math.floor(d/86400)+' d ago' }
+
+/* ---------------- Toast & egg animation ---------------- */
+let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2400) }
+function flyEgg(from){
+  const r = from.getBoundingClientRect(), q = $('#nav [data-s=queue]').getBoundingClientRect();
+  const e = document.createElement('div'); e.className='egg'; e.textContent='🥚';
+  e.style.left = (r.left + r.width/2 - 13)+'px'; e.style.top = (r.top)+'px';
+  e.style.setProperty('--dx', (q.left + q.width/2 - r.left - r.width/2)+'px');
+  e.style.setProperty('--dy', (q.top - r.top)+'px');
+  document.body.appendChild(e); setTimeout(()=>e.remove(), 950);
+}
+
+/* ---------------- Navigation ---------------- */
+function show(s){
+  S.screen = s;
+  $$('.screen').forEach(x=>x.classList.toggle('on', x.id==='s-'+s));
+  $$('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.s===s));
+  $('#main').scrollTop = 0;
+  if (s==='lib') loadLib();
+  if (s==='queue') renderJobs();
+}
+$$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+window.tnBack = () => {
+  if ($('#sheet').classList.contains('on')){ closeSheet(); return true }
+  if (S.screen!=='grab'){ show('grab'); return true }
+  return false;
+};
+
+/* ---------------- Mode switcher ---------------- */
+function setMode(m){
+  S.mode = m;
+  const i = ['single','batch','playlist'].indexOf(m);
+  $('#segInd').style.transform = `translateX(${i*100}%)`;
+  $$('#modeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.mode===m));
+  ['single','batch','playlist'].forEach(x=>$('#m-'+x).classList.toggle('hide', x!==m));
+  refreshGo();
+}
+$$('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+
+/* ---------------- Format choices ---------------- */
+function setKind(k){
+  S.kind = k;
+  $$('.kind').forEach(b=>b.classList.toggle('on', b.dataset.kind===k));
+  $('#vq').classList.toggle('hide', k!=='video'); $('#aq').classList.toggle('hide', k!=='audio');
+  $('#tSubsRow').classList.toggle('hide', k!=='video');
+  refreshGo();
+}
+$$('.kind').forEach(b=>b.onclick=()=>setKind(b.dataset.kind));
+function paintChips(){
+  $$('#qChips .chip').forEach(c=>c.classList.toggle('on', c.dataset.q===S.quality));
+  $$('#aChips .chip').forEach(c=>c.classList.toggle('on', c.dataset.a===S.audio));
+}
+$$('#qChips .chip').forEach(c=>c.onclick=()=>{ S.quality=c.dataset.q; paintChips() });
+$$('#aChips .chip').forEach(c=>c.onclick=()=>{ S.audio=c.dataset.a; paintChips() });
+function sw(el, key, onChange){
+  const paint=()=>el.classList.toggle('on', !!S[key]); paint();
+  el.onclick=()=>{ S[key]=!S[key]; paint(); onChange && onChange(S[key]) };
+}
+sw($('#tSubs'),'subs'); sw($('#tSponsor'),'sponsor');
+function limitHeights(hs){
+  // Grey out resolutions this video doesn't have.
+  const max = hs && hs.length ? Math.max(...hs) : 99999;
+  $$('#qChips .chip').forEach(c=>{
+    const q = c.dataset.q; if (q==='best') return;
+    c.disabled = +q > max + 40;
+  });
+  if (S.quality!=='best' && +S.quality > max + 40) { S.quality='best'; paintChips() }
+}
+
+/* ---------------- Single link ---------------- */
+let probeTimer;
+$('#url').addEventListener('input', ()=>{ clearTimeout(probeTimer); probeTimer=setTimeout(()=>probeSingle($('#url').value), 450) });
+$('#pasteBtn').onclick = ()=>{ const t = TN.clipboard(); const l = findLinks(t); if(!l.length){ toast('No YouTube link on your clipboard'); return } $('#url').value=l[0]; probeSingle(l[0]) };
+function probeSingle(raw){
+  const l = findLinks(raw);
+  const pv = $('#pv');
+  if (!l.length){ S.info=null; pv.classList.add('hide'); refreshGo(); return }
+  const url = l[0];
+  if (isList(url)){ setMode('playlist'); $('#plUrl').value=url; $('#url').value=''; probePl(url); return }
+  if (S.info && S.info.url===url) return;
+  S.info = {url, loading:true, isShort:isShort(url)};
+  pv.classList.remove('hide');
+  pv.innerHTML = `<div class="preview"><div class="thumb ${isShort(url)?'short':''}"></div><div style="flex:1"><div class="skel" style="width:90%"></div><div class="skel" style="width:70%;margin-top:8px"></div><div class="skel" style="width:40%;margin-top:14px"></div></div></div>`;
+  refreshGo();
+  const id = 'p'+(++S.probeId);
+  S.info.reqId = id;
+  TN.probe(id, url, false);
+}
+function renderInfo(){
+  const i = S.info, pv=$('#pv');
+  if (!i) return;
+  if (i.error){
+    pv.innerHTML = `<div class="err">😕 ${esc(i.error)}</div><div class="small muted" style="margin-top:6px">You can still try downloading it.</div>`;
+    return;
+  }
+  const sh = i.isShort;
+  pv.innerHTML = `<div class="preview">
+    <div class="thumb ${sh?'short':''}">${i.thumb?`<img src="${esc(i.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
+      ${sh?'<span class="badge short">SHORT</span>':''}${i.duration?`<span class="badge">${fmtDur(i.duration)}</span>`:''}</div>
+    <div style="flex:1;min-width:0"><div class="ptitle">${esc(i.title)}</div>
+      <div class="small muted" style="margin-top:6px">${esc(i.uploader||'')}</div>
+      <div class="small muted">${i.views?fmtNum(i.views)+' views':''}</div></div></div>`;
+  limitHeights(i.heights);
+}
+
+/* ---------------- Batch ---------------- */
+$('#batchTxt').addEventListener('input', parseBatch);
+$('#batchPaste').onclick = ()=>{ const t=TN.clipboard(); $('#batchTxt').value = ($('#batchTxt').value+'\n'+t).trim(); parseBatch() };
+$('#batchClear').onclick = ()=>{ $('#batchTxt').value=''; parseBatch() };
+function parseBatch(){
+  S.batch = findLinks($('#batchTxt').value);
+  const shorts = S.batch.filter(isShort).length, lists = S.batch.filter(isList).length;
+  $('#batchCount').innerHTML = S.batch.length ? `<b style="color:var(--text)">${S.batch.length} link${S.batch.length>1?'s':''} found</b>${shorts?` · ${shorts} Short${shorts>1?'s':''}`:''}${lists?` · ${lists} playlist${lists>1?'s':''}`:''}` : 'No links yet';
+  $('#batchList').innerHTML = S.batch.map((u,i)=>`<div class="fitem"><span class="tag ${isShort(u)?'s':isList(u)?'p':''}">${isShort(u)?'SHORT':isList(u)?'LIST':'VIDEO'}</span><span>${esc(u.replace(/^https?:\/\/(www\.)?/,''))}</span><button class="x" data-i="${i}">✕</button></div>`).join('');
+  $$('#batchList .x').forEach(b=>b.onclick=()=>{ const u=S.batch[+b.dataset.i]; $('#batchTxt').value=$('#batchTxt').value.split(u).join(''); parseBatch() });
+  refreshGo();
+}
+
+/* ---------------- Playlist ---------------- */
+let plTimer;
+$('#plUrl').addEventListener('input', ()=>{ clearTimeout(plTimer); plTimer=setTimeout(()=>probePl($('#plUrl').value),450) });
+$('#plPaste').onclick = ()=>{ const l=findLinks(TN.clipboard()); if(!l.length){ toast('No YouTube link on your clipboard'); return } $('#plUrl').value=l[0]; probePl(l[0]) };
+function probePl(raw){
+  const l = findLinks(raw), box=$('#plv');
+  if (!l.length){ S.pl=null; box.classList.add('hide'); refreshGo(); return }
+  const url=l[0];
+  if (S.pl && S.pl.url===url) return;
+  S.pl={url, loading:true};
+  box.classList.remove('hide');
+  box.innerHTML = `<div class="row"><div class="dot spin"></div><span class="muted small">Reading the playlist… big channels take a few seconds</span></div>`;
+  refreshGo();
+  const id='l'+(++S.probeId); S.pl.reqId=id; TN.probe(id, url, true);
+}
+function renderPl(){
+  const p=S.pl, box=$('#plv'); if(!p) return;
+  if (p.error){ box.innerHTML=`<div class="err">😕 ${esc(p.error)}</div>`; return }
+  const n = p.count || (p.entries||[]).length;
+  box.innerHTML = `<div class="preview"><div class="thumb">${p.thumb?`<img src="${esc(p.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="badge">${n} items</span></div>
+    <div style="flex:1;min-width:0"><div class="ptitle">${esc(p.title)}</div><div class="small muted" style="margin-top:6px">${esc(p.uploader||'')}</div></div></div>
+    <div class="found">${(p.entries||[]).slice(0,40).map((e,i)=>`<div class="fitem"><span class="tag">${i+1}</span><span>${esc(e.title||'(untitled)')}</span><small class="muted">${fmtDur(e.duration)}</small></div>`).join('')}
+    ${n>40?`<div class="small muted" style="text-align:center;padding:4px">…and ${n-40} more</div>`:''}</div>`;
+  refreshGo();
+}
+
+/* ---------------- Go button ---------------- */
+function refreshGo(){
+  const b=$('#goBtn'), t=$('#goTxt');
+  const what = S.kind==='audio' ? 'audio' : 'video';
+  if (S.mode==='single'){
+    if (!S.info){ b.disabled=true; t.textContent='Paste a link first'; return }
+    b.disabled=false; t.textContent = S.info.isShort ? `Grab this Short` : `Grab ${what}`;
+  } else if (S.mode==='batch'){
+    b.disabled=!S.batch.length; t.textContent = S.batch.length ? `Grab all ${S.batch.length}` : 'Paste some links first';
+  } else {
+    if (!S.pl){ b.disabled=true; t.textContent='Paste a playlist link'; return }
+    if (S.pl.loading){ b.disabled=false; t.textContent='Grab whole playlist'; return }
+    const n = S.pl.count || (S.pl.entries||[]).length;
+    b.disabled=false; t.textContent = `Grab all ${n||''} ${S.kind==='audio'?'as audio':'videos'}`.replace('  ',' ');
+  }
+}
+function spec(url, extra){ return Object.assign({url, kind:S.kind, quality:S.quality, audioFormat:S.audio, subs:S.subs&&S.kind==='video', sponsor:S.sponsor, playlist:false}, extra||{}) }
+$('#goBtn').onclick = ()=>{
+  const b=$('#goBtn'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); flyEgg(b);
+  let n=0;
+  if (S.mode==='single' && S.info){
+    const i=S.info; TN.enqueue(JSON.stringify(spec(i.url,{title:i.title||'', thumb:i.thumb||''}))); n=1;
+    $('#url').value=''; S.info=null; $('#pv').classList.add('hide'); limitHeights(null);
+  } else if (S.mode==='batch'){
+    S.batch.forEach(u=>TN.enqueue(JSON.stringify(spec(u,{playlist:isList(u)})))); n=S.batch.length;
+    $('#batchTxt').value=''; parseBatch();
+  } else if (S.pl){
+    TN.enqueue(JSON.stringify(spec(S.pl.url,{playlist:true,title:S.pl.title||'',thumb:S.pl.thumb||''}))); n=1;
+    $('#plUrl').value=''; S.pl=null; $('#plv').classList.add('hide');
+  }
+  refreshGo(); pullJobs();
+  toast(n>1 ? `🥚 ${n} downloads added to the queue` : '🥚 Added to the queue');
+};
+
+/* ---------------- Queue ---------------- */
+function pullJobs(){ try{ S.jobs = JSON.parse(TN.jobs()) }catch(e){} renderJobs() }
+function renderJobs(){
+  const active = S.jobs.filter(j=>j.status==='queued'||j.status==='running').length;
+  const c=$('#qCnt'); c.textContent=active; c.classList.toggle('on', active>0);
+  if (S.screen!=='queue') return;
+  $('#qSub').textContent = active ? `${active} going · keeps running in the background` : 'Nothing downloading right now.';
+  if (!S.jobs.length){ $('#jobs').innerHTML = `<div class="empty"><div class="big">🪺</div><div>Your nest is waiting.<br>Grab something from the first tab.</div></div>`; return }
+  $('#jobs').innerHTML = S.jobs.map(jobHtml).join('');
+  $$('#jobs [data-act]').forEach(b=>b.onclick=()=>jobAct(b.dataset.act, b.dataset.id));
+}
+function jobHtml(j){
+  const pct = j.status==='done'?100:Math.round(j.progress||0);
+  const sh = isShort(j.url);
+  let st = j.stage;
+  if (j.status==='running'){ st += ` · ${pct}%`; if (j.item) st += ` · item ${j.item}`; const e=fmtEta(j.eta); if(e && pct<100) st+=' · '+e }
+  if (j.status==='done'){ st = `Saved · ${j.files.length>1? j.files.length+' files' : fmtSize((j.files[0]||{}).size)}` }
+  const label = j.kind==='audio' ? (j.audioFormat||'mp3').toUpperCase() : (j.quality==='best'?'Best':j.quality==='2160'?'4K':j.quality+'p');
+  return `<div class="card job ${j.status}">
+    <div class="thumb ${sh?'':''}">${j.thumb?`<img src="${esc(j.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${sh?'<span class="badge short">SHORT</span>':''}${j.playlist?'<span class="badge">LIST</span>':''}</div>
+    <div class="info"><div class="t">${esc(j.title)}</div><div class="st">${j.kind==='audio'?'🎧':'🎬'} ${label} · ${esc(st)}</div>
+      <div class="bar"><i style="width:${j.status==='queued'?0:pct}%"></i></div>
+      ${j.status==='error'?`<div class="err">${esc(j.error)}</div>`:''}
+      <div class="jact">
+        ${j.status==='running'||j.status==='queued'?`<button class="mini" data-act="cancel" data-id="${j.id}">Cancel</button>`:''}
+        ${j.status==='done'&&j.files[0]?`<button class="mini hot" data-act="play" data-id="${j.id}">▶ Play</button>`:''}
+        ${j.status==='error'||j.status==='cancelled'?`<button class="mini hot" data-act="retry" data-id="${j.id}">↻ Retry</button>`:''}
+      </div></div></div>`;
+}
+function jobAct(act, id){
+  const j=S.jobs.find(x=>x.id===id); if(!j) return;
+  if (act==='cancel'){ TN.cancel(id); toast('Cancelled') }
+  if (act==='play'){ const f=j.files[0]; TN.open(f.uri, f.mime) }
+  if (act==='retry'){ TN.enqueue(JSON.stringify({url:j.url,kind:j.kind,quality:j.quality,audioFormat:j.audioFormat,subs:false,sponsor:false,playlist:j.playlist,title:j.title,thumb:j.thumb})); toast('Trying again') }
+  setTimeout(pullJobs, 150);
+}
+$('#clearDone').onclick = ()=>{ TN.clearFinished(); pullJobs() };
+
+/* ---------------- Library ---------------- */
+function loadLib(){ try{ S.lib = JSON.parse(TN.library()) }catch(e){ S.lib=[] } renderLib() }
+$('#libSearch').addEventListener('input', renderLib);
+$$('#libChips .chip').forEach(c=>c.onclick=()=>{ S.filter=c.dataset.f; $$('#libChips .chip').forEach(x=>x.classList.toggle('on',x===c)); renderLib() });
+function libType(x){ return x.kind==='audio' ? 'audio' : isShort(x.url) ? 'short' : 'video' }
+function renderLib(){
+  const all=S.lib, size=all.reduce((a,x)=>a+(x.files||[]).reduce((b,f)=>b+(f.size||0),0),0);
+  $('#stats').innerHTML = `<div class="stat"><b>${all.length}</b><span>saved</span></div><div class="stat"><b>${all.filter(x=>libType(x)==='short').length}</b><span>Shorts</span></div><div class="stat"><b>${fmtSize(size)}</b><span>used</span></div>`;
+  const q=$('#libSearch').value.toLowerCase().trim();
+  const list=all.filter(x=>(S.filter==='all'||libType(x)===S.filter) && (!q || (x.title||'').toLowerCase().includes(q)));
+  if (!list.length){ $('#lib').innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="big">${all.length?'🔍':'🪺'}</div><div>${all.length?'Nothing matches.':'Nothing saved yet.<br>Your downloads will land here.'}</div></div>`; return }
+  $('#lib').innerHTML = list.map(x=>{
+    const t=libType(x), f=(x.files||[])[0]||{};
+    return `<button class="li" data-id="${x.id}"><div class="thumb ${t==='short'?'short':''}">${x.thumb?`<img src="${esc(x.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()" loading="lazy">`:''}
+      ${t==='short'?'<span class="badge short">SHORT</span>':''}${t==='audio'?'<span class="badge">🎧 AUDIO</span>':''}${x.playlist?`<span class="badge">${(x.files||[]).length} files</span>`:''}
+      <div class="play"><svg width="44" height="44" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,.55)"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg></div></div>
+      <div class="b"><div class="t">${esc(x.title)}</div><div class="m">${ago(x.when)} · ${fmtSize((x.files||[]).reduce((b,f)=>b+(f.size||0),0))}</div></div></button>`;
+  }).join('');
+  $$('#lib .li').forEach(b=>b.onclick=()=>openItem(b.dataset.id));
+}
+function openItem(id){
+  const x=S.lib.find(i=>i.id===id); if(!x) return;
+  const files=x.files||[];
+  let h = `<div style="font-weight:800;font-size:17px;margin:0 6px 4px">${esc(x.title)}</div><div class="small muted" style="margin:0 6px 10px">${esc((files[0]||{}).path||'')}</div>`;
+  if (files.length>1) h += files.slice(0,30).map((f,i)=>`<button class="sbtn" data-a="playi" data-i="${i}"><span class="e">▶</span><span style="text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span></button>`).join('');
+  else h += `<button class="sbtn" data-a="play"><span class="e">▶️</span>Play</button>`;
+  h += `<button class="sbtn" data-a="share"><span class="e">📤</span>Share${files.length>1?' first file':''}</button>
+        <button class="sbtn" data-a="yt"><span class="e">↗️</span>Open on YouTube</button>
+        <button class="sbtn" data-a="again"><span class="e">↻</span>Download again</button>
+        <button class="sbtn" data-a="del" style="color:#FF9A9A"><span class="e">🗑️</span>Delete from phone</button>`;
+  $('#sheetBody').innerHTML=h; openSheet();
+  $$('#sheetBody .sbtn').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.a, f=files[0]||{};
+    if (a==='play') TN.open(f.uri,f.mime);
+    if (a==='playi'){ const g=files[+b.dataset.i]; TN.open(g.uri,g.mime) }
+    if (a==='share') TN.share(f.uri,f.mime);
+    if (a==='yt') TN.openUrl(x.url);
+    if (a==='again'){ TN.enqueue(JSON.stringify({url:x.url,kind:x.kind,quality:S.quality,audioFormat:S.audio,playlist:!!x.playlist,title:x.title,thumb:x.thumb})); toast('🥚 Added to the queue'); pullJobs() }
+    if (a==='del'){
+      if (b.dataset.sure!=='1'){ b.dataset.sure='1'; b.lastChild.textContent=' Tap again to delete'; return }
+      const ok=TN.deleteItem(x.id); toast(ok?'Deleted':'Removed from list (file may still be in your gallery)'); loadLib();
+    }
+    closeSheet();
+  });
+}
+function openSheet(){ $('#scrim').classList.add('on'); $('#sheet').classList.add('on') }
+function closeSheet(){ $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on') }
+$('#scrim').onclick=closeSheet;
+
+/* ---------------- Settings ---------------- */
+$('#defQ').value=S.quality; $('#defA').value=S.audio;
+$('#defQ').onchange=e=>{ S.quality=e.target.value; store.set('q',S.quality); paintChips() };
+$('#defA').onchange=e=>{ S.audio=e.target.value; store.set('a',S.audio); paintChips() };
+function defSw(el,key,sk){ const p=()=>el.classList.toggle('on',!!store.get(sk,false)); p(); el.onclick=()=>{ const v=!store.get(sk,false); store.set(sk,v); if(key){ S[key]=v; $('#tSubs').classList.toggle('on',S.subs); $('#tSponsor').classList.toggle('on',S.sponsor) } else S.auto=v; p() } }
+defSw($('#defSubs'),'subs','subs'); defSw($('#defSponsor'),'sponsor','sponsor'); defSw($('#defAuto'),null,'auto');
+$('#updBtn').onclick=()=>{ TN.updateEngine(); toast('Updating the engine…') };
+try{ $('#appVer').textContent = 'v'+TN.version() }catch(e){}
+
+function paintEngine(e){
+  const d=$('#engDot'), t=$('#engTxt');
+  d.className='dot'+(e.updating?' spin':e.ready?' ok':e.error?' bad':' spin');
+  t.textContent = e.updating ? 'Updating' : e.ready ? 'Ready' : e.error ? 'Engine error' : 'Warming up';
+  $('#engVer').textContent = e.ready ? 'yt-dlp ' + (e.version||'') : (e.error ? 'Failed to start: '+e.error : 'Starting…');
+  $('#engWhen').textContent = e.lastUpdate ? 'Last checked '+ago(e.lastUpdate) : 'Not updated yet';
+  $('#updBtn').disabled = !!e.updating || !e.ready;
+  $('#updBtn').textContent = e.updating ? 'Updating…' : 'Update engine';
+}
+
+/* ---------------- Events from the phone ---------------- */
+window.tnEvent = ev => {
+  if (ev.type==='engine'){ paintEngine(ev); if (ev.toast) toast(ev.toast) }
+  if (ev.type==='probe'){
+    if (S.info && S.info.reqId===ev.reqId){
+      S.info = ev.ok ? Object.assign({url:S.info.url, reqId:ev.reqId}, ev.info, {isShort: ev.info.isShort || isShort(S.info.url)}) : {url:S.info.url, reqId:ev.reqId, error:ev.error, isShort:isShort(S.info.url), title:''};
+      if (ev.ok && ev.info.isPlaylist){ const u=S.info.url; setMode('playlist'); $('#plUrl').value=u; $('#url').value=''; S.info=null; $('#pv').classList.add('hide'); probePl(u); return }
+      renderInfo(); refreshGo();
+    }
+    if (S.pl && S.pl.reqId===ev.reqId){
+      S.pl = ev.ok ? Object.assign({url:S.pl.url, reqId:ev.reqId}, ev.info) : {url:S.pl.url, reqId:ev.reqId, error:ev.error};
+      renderPl(); refreshGo();
+    }
+  }
+  if (ev.type==='job'){
+    const i=S.jobs.findIndex(j=>j.id===ev.id);
+    if (i<0) S.jobs.unshift(ev); else S.jobs[i]=ev;
+    renderJobs();
+    if (ev.status==='done'){ toast('✅ Saved: '+ev.title.slice(0,40)); if (S.screen==='lib') loadLib() }
+    if (ev.status==='error' && S.screen!=='queue') toast('⚠️ A download failed, see Queue');
+  }
+  if (ev.type==='share'){
+    const l=findLinks(ev.text);
+    if (!l.length){ toast('No YouTube link in what you shared'); return }
+    show('grab');
+    if (l.length>1){ setMode('batch'); $('#batchTxt').value=l.join('\n'); parseBatch() }
+    else if (isList(l[0])){ setMode('playlist'); $('#plUrl').value=l[0]; probePl(l[0]) }
+    else { setMode('single'); $('#url').value=l[0]; S.info=null; probeSingle(l[0]) }
+    if (S.auto) setTimeout(()=>$('#goBtn').click(), 300);
+  }
+};
+
+/* ---------------- Start ---------------- */
+const h=new Date().getHours();
+$('#hello').textContent = h<12 ? 'Good morning! What are we saving?' : h<17 ? 'What are we saving today?' : 'Evening! What are we saving?';
+paintChips(); setKind('video'); setMode('single');
+try{ paintEngine(JSON.parse(TN.engine())) }catch(e){}
+pullJobs();
+setInterval(()=>{ if (S.screen==='queue') renderJobs() }, 5000);
+
+/* ---------------- Demo bridge for browser previews ---------------- */
+function makeDemo(){
+  const thumb=(a,b)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="160" height="90" fill="url(#g)"/><circle cx="120" cy="30" r="14" fill="#fff" opacity=".35"/><path d="M0 90 L50 45 L80 70 L110 50 L160 90Z" fill="#000" opacity=".25"/></svg>`);
+  let jobs=[
+    {id:'a',url:'https://youtu.be/aaaaaaaaaaa',kind:'video',quality:'1080',title:'Kerala Backwaters in 4K: a slow houseboat journey',thumb:thumb('#0f9b8e','#f9d423'),status:'running',progress:62,eta:48,stage:'Downloading',item:'',files:[],playlist:false},
+    {id:'b',url:'https://youtube.com/shorts/bbbbbbbbbbb',kind:'video',quality:'best',title:'60-second masala chai hack',thumb:thumb('#c0392b','#f39c12'),status:'running',progress:88,eta:4,stage:'Joining video + sound',item:'',files:[],playlist:false},
+    {id:'c',url:'https://youtube.com/playlist?list=PLx',kind:'audio',audioFormat:'mp3',quality:'best',title:'Lo-fi study mix 2026',thumb:thumb('#3a1c71','#d76d77'),status:'running',progress:35,eta:300,stage:'Downloading',item:'4 of 12',files:[],playlist:true},
+    {id:'d',url:'https://youtu.be/ddddddddddd',kind:'video',quality:'720',title:'How index funds work, explained simply',thumb:thumb('#1e3c72','#2a5298'),status:'done',progress:100,stage:'Saved',files:[{size:182000000,uri:'',mime:'video/mp4'}],playlist:false},
+    {id:'e',url:'https://youtu.be/eeeeeeeeeee',kind:'video',quality:'best',title:'Members-only behind the scenes',thumb:'',status:'error',error:'Members-only video.',stage:'Failed',files:[],playlist:false},
+  ];
+  const lib=[
+    {id:'1',title:'Kerala Backwaters in 4K: a slow houseboat journey',thumb:thumb('#0f9b8e','#f9d423'),kind:'video',url:'https://youtu.be/x',when:Date.now()-3600e3,files:[{size:412e6,path:'Movies/TubeNest/Kerala.mp4'}]},
+    {id:'2',title:'60-second masala chai hack',thumb:thumb('#c0392b','#f39c12'),kind:'video',url:'https://youtube.com/shorts/y',when:Date.now()-7200e3,files:[{size:9e6}]},
+    {id:'3',title:'Lo-fi study mix 2026',thumb:thumb('#3a1c71','#d76d77'),kind:'audio',url:'https://youtu.be/z',when:Date.now()-86400e3,playlist:true,files:[{size:40e6},{size:38e6},{size:41e6}]},
+    {id:'4',title:'How index funds work, explained simply',thumb:thumb('#1e3c72','#2a5298'),kind:'video',url:'https://youtu.be/w',when:Date.now()-2*86400e3,files:[{size:182e6}]},
+  ];
+  return {
+    engine:()=>JSON.stringify({ready:true,version:'2026.11.29',lastUpdate:Date.now()-3*3600e3}),
+    updateEngine(){}, clipboard:()=>'https://youtu.be/dQw4w9WgXcQ',
+    probe(id,url,pl){ setTimeout(()=>tnEvent({type:'probe',reqId:id,ok:true,info: pl?
+      {title:'Lo-fi study mix 2026',uploader:'Chill Corner',isPlaylist:true,count:12,thumb:thumb('#3a1c71','#d76d77'),entries:Array.from({length:12},(_,i)=>({title:['Rainy window','Late night chai','Library hum','Monsoon beats'][i%4]+' '+(i+1),duration:180+i*13}))}:
+      {title:isShort(url)?'60-second masala chai hack':'Kerala Backwaters in 4K: a slow houseboat journey',uploader:isShort(url)?'Chai Stories':'Wander India',duration:isShort(url)?58:1384,views:2340000,thumb:isShort(url)?thumb('#c0392b','#f39c12'):thumb('#0f9b8e','#f9d423'),heights:[360,480,720,1080,1440,2160],isShort:isShort(url)}}),700) },
+    enqueue(s){ const o=JSON.parse(s); jobs.unshift(Object.assign({id:'n'+Date.now(),status:'queued',progress:0,stage:'Waiting in line',files:[]},o)); return 'x' },
+    cancel(){}, clearFinished(){ jobs=jobs.filter(j=>j.status==='running'||j.status==='queued') },
+    jobs:()=>JSON.stringify(jobs), library:()=>JSON.stringify(lib), deleteItem:()=>true, forget(){},
+    open(){}, share(){}, openUrl(){}, toast:m=>toast(m), version:()=>'1.0 (preview)'
+  };
+}
+</script>
+</body>
+</html>
