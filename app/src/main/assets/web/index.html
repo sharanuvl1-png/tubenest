@@ -671,6 +671,9 @@ function cloudBtns(){
   const c=cloudInfo(); if(!c) return '';
   return c.list.filter(x=>x.installed).map(x=>`<button class="sbtn" data-a="cloud" data-c="${x.id}"><span class="e">☁️</span>Save to ${esc(x.name)}</button>`).join('');
 }
+function pickFolder(){
+  Promise.resolve(TN.pickFolder()).then(r=>{ if (r==='ok') toast('Saved. New downloads go there'); paintCloud() }).catch(()=>{ toast('Could not open the folder window'); paintCloud() });
+}
 function paintCloud(){
   const c=cloudInfo(); if(!c) return;
   $('#cloudCard').classList.remove('hide');
@@ -702,6 +705,7 @@ function paintCloud(){
 $('#cloudSel').onchange=e=>{
   const v=e.target.value;
   if (DESK){
+    if (v==='custom'){ pickFolder(); return }
     const r=TN.setSaveTo(v);
     if (r==='missing'){ toast((v==='gdrive'?'Google Drive':'OneDrive')+' for desktop is not set up on this computer'); if(v==='gdrive') TN.openUrl('https://www.google.com/drive/download/') }
     else if (r==='ok') toast('Saved. New downloads go there');
@@ -772,7 +776,7 @@ if (DESK){
   }catch(e){}
   $('#libFolders').classList.remove('hide'); $('#dlFolder').classList.remove('hide');
   $$('#libFolders .mini, #dlFolder .mini').forEach(b=>b.onclick=()=>TN.openFolder(b.dataset.k));
-  $('#chgFolder').onclick=()=>{ if (TN.setSaveTo('custom')==='ok') toast('Saved. New downloads go there'); paintCloud() };
+  $('#chgFolder').onclick=pickFolder;
   window.tnLibChanged = loadLib;
 }
 // Paste or drop a link anywhere (laptop and browser).

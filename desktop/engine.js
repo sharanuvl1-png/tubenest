@@ -332,4 +332,4 @@ function addHistory(job) {
 }
 function forget(id) { writeJson(histPath(), library().filter(x => x.id !== id)); }
 
-module.exports = { E, cloudFolders, saveTo, setState, start, updateEngine, engineState, probe, enqueue, cancel, clearFinished, activeCount, library, forget, outDir, toJson };
+module.exports = { E, cloudFolders, saveTo, setState, state, start, updateEngine, engineState, probe, enqueue, cancel, clearFinished, activeCount, library, forget, outDir, toJson };

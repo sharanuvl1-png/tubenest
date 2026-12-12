@@ -55,12 +55,7 @@ sync('setSaveTo', kind => {
   if (kind === 'gdrive' || kind === 'onedrive') {
     if (!found[kind]) return 'missing';
   }
-  if (kind === 'custom') {
-    const start = found.gdrive || engine.outDir('video');
-    const r = dialog.showOpenDialogSync(win, { title: 'Choose where TubeNest saves videos', defaultPath: start, properties: ['openDirectory', 'createDirectory'] });
-    if (!r || !r[0]) return 'cancel';
-    engine.setState('saveFolder', r[0]);
-  }
+  if (kind === 'custom' && !engine.state().saveFolder) return 'cancel';
   engine.setState('saveTo', kind);
   return 'ok';
 });
@@ -68,6 +63,16 @@ sync('open', uri => { shell.openPath(uri); return true; });
 sync('share', uri => { shell.showItemInFolder(uri); return true; });
 sync('openUrl', url => { if (/^https?:/.test(url)) shell.openExternal(url); return true; });
 sync('exists', uri => fs.existsSync(uri));
+// The folder window must not be opened from a "sync" call (it can freeze on Windows), so this one is async.
+ipcMain.handle('pickFolder', async () => {
+  const found = engine.cloudFolders();
+  const start = found.gdrive || engine.outDir('video');
+  const r = await dialog.showOpenDialog(win, { title: 'Choose where TubeNest saves videos', defaultPath: start, properties: ['openDirectory', 'createDirectory', 'promptToCreate'] });
+  if (r.canceled || !r.filePaths || !r.filePaths[0]) return 'cancel';
+  engine.setState('saveFolder', r.filePaths[0]);
+  engine.setState('saveTo', 'custom');
+  return 'ok';
+});
 ipcMain.handle('deleteItem', async (e, id) => {
   const item = engine.library().find(x => x.id === id);
   let ok = true;

@@ -6,7 +6,7 @@ window.TN = {
   cancel: s('cancel'), clearFinished: s('clearFinished'), jobs: s('jobs'), library: s('library'),
   forget: s('forget'), clipboard: s('clipboard'), version: s('version'), platform: s('platform'),
   folders: s('folders'), openFolder: s('openFolder'), open: s('open'), share: s('share'),
-  openUrl: s('openUrl'), clouds: s('clouds'), setSaveTo: s('setSaveTo'), exists: s('exists'), toast: () => {},
+  openUrl: s('openUrl'), clouds: s('clouds'), pickFolder: () => ipcRenderer.invoke('pickFolder'), setSaveTo: s('setSaveTo'), exists: s('exists'), toast: () => {},
   // Moving to the Recycle Bin is async on the laptop; the screen refreshes when it finishes.
   deleteItem: (id) => { ipcRenderer.invoke('deleteItem', id).then(() => window.tnLibChanged && window.tnLibChanged()); return true; },
 };
