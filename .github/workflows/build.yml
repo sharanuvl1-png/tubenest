@@ -16,7 +16,7 @@ jobs:
     steps:
       - name: Build number
         shell: bash
-        run: echo "BUILD=$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
+        run: echo "BUILD=$((110 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
@@ -59,7 +59,7 @@ jobs:
     steps:
       - name: Build number
         shell: bash
-        run: echo "BUILD=$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
+        run: echo "BUILD=$((110 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -89,7 +89,7 @@ jobs:
     steps:
       - name: Build number
         shell: bash
-        run: echo "BUILD=$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
+        run: echo "BUILD=$((110 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with:
           path: out
