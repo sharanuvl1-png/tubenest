@@ -220,7 +220,7 @@ function cloudFolders() {
 
 function saveTo() {
   const s = state();
-  const t = s.saveTo || 'local';
+  const t = s.saveTo || (cloudFolders().gdrive ? 'gdrive' : 'local');
   if (t === 'custom' && s.saveFolder) return { kind: t, base: s.saveFolder };
   if (t === 'gdrive' || t === 'onedrive') { const c = cloudFolders()[t]; if (c) return { kind: t, base: c }; }
   return { kind: 'local', base: null };

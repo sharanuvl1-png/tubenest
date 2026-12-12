@@ -18,7 +18,7 @@ object Cloud {
 
     private val prefs get() = Engine.app.getSharedPreferences("tubenest", Context.MODE_PRIVATE)
     var auto: String
-        get() = prefs.getString("cloud", "") ?: ""
+        get() = prefs.getString("cloud", "gdrive") ?: "gdrive"
         set(v) { prefs.edit().putString("cloud", v).apply() }
 
     fun label(id: String) = targets[id]?.second ?: id
