@@ -11,6 +11,12 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
+    <!-- So the app can see whether Google Drive / OneDrive are installed (Android 11+). -->
+    <queries>
+        <package android:name="com.google.android.apps.docs" />
+        <package android:name="com.microsoft.skydrive" />
+    </queries>
+
     <application
         android:name=".App"
         android:allowBackup="false"

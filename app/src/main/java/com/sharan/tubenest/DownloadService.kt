@@ -83,14 +83,33 @@ class DownloadService : Service() {
         }
 
         fun notifyDone(ctx: Context, job: Job) {
-            val n = NotificationCompat.Builder(ctx, App.CH_DONE)
+            val nid = job.id.hashCode()
+            val auto = Cloud.auto
+            // Auto-send: if TubeNest is open, jump straight to the Drive/OneDrive upload screen.
+            if (auto.isNotEmpty()) {
+                val act = MainActivity.visible
+                val i = Cloud.forJob(ctx, auto, job)
+                if (act != null && i != null) {
+                    act.runOnUiThread { try { act.startActivity(i) } catch (_: Exception) { } }
+                }
+            }
+            val b = NotificationCompat.Builder(ctx, App.CH_DONE)
                 .setSmallIcon(R.drawable.ic_stat)
-                .setContentTitle(if (job.kind == "audio") "Audio saved" else "Video saved")
+                .setContentTitle(if (job.kind == "audio") "Audio saved on phone" else "Video saved on phone")
                 .setContentText(job.title.take(80))
                 .setAutoCancel(true)
                 .setContentIntent(openApp(ctx))
-                .build()
-            try { NotificationManagerCompat.from(ctx).notify(job.id.hashCode(), n) } catch (_: SecurityException) { }
+            var req = nid * 4
+            for (id in Cloud.targets.keys) {
+                val i = Cloud.forJob(ctx, id, job) ?: continue
+                val pi = PendingIntent.getActivity(ctx, ++req, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                b.addAction(0, "Save to " + Cloud.label(id), pi)
+                // App in the background with auto-send on: tapping the notification uploads.
+                if (id == auto && MainActivity.visible == null) {
+                    b.setContentIntent(pi).setContentText("Tap to save to ${Cloud.label(id)} · " + job.title.take(60))
+                }
+            }
+            try { NotificationManagerCompat.from(ctx).notify(nid, b.build()) } catch (_: SecurityException) { }
         }
     }
 }

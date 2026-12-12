@@ -195,7 +195,40 @@ async function waitReady() {
   }
 }
 
+// Where finished files go. Default: this computer's Videos / Music folders.
+// If you pick Google Drive or OneDrive (their desktop apps sync a folder), files land there instead.
+function cloudFolders() {
+  const out = {};
+  const home = app.getPath('home');
+  const ok = p => { try { return p && fs.statSync(p).isDirectory(); } catch (e) { return false; } };
+  // OneDrive
+  for (const p of [process.env.OneDriveConsumer, process.env.OneDrive, path.join(home, 'OneDrive')]) if (ok(p)) { out.onedrive = p; break; }
+  // Google Drive for desktop
+  const g = [];
+  if (process.platform === 'win32') for (const l of 'GHIJKLMNOPQRSTUVWXYZDEF') g.push(l + ':\\My Drive');
+  g.push(path.join(home, 'Google Drive', 'My Drive'), path.join(home, 'My Drive'), path.join(home, 'Google Drive'));
+  try {
+    const cs = path.join(home, 'Library', 'CloudStorage');
+    for (const d of fs.readdirSync(cs)) {
+      if (d.startsWith('GoogleDrive')) g.unshift(path.join(cs, d, 'My Drive'));
+      if (d.startsWith('OneDrive') && !out.onedrive) out.onedrive = path.join(cs, d);
+    }
+  } catch (e) {}
+  for (const p of g) if (ok(p)) { out.gdrive = p; break; }
+  return out;
+}
+
+function saveTo() {
+  const s = state();
+  const t = s.saveTo || 'local';
+  if (t === 'custom' && s.saveFolder) return { kind: t, base: s.saveFolder };
+  if (t === 'gdrive' || t === 'onedrive') { const c = cloudFolders()[t]; if (c) return { kind: t, base: c }; }
+  return { kind: 'local', base: null };
+}
+
 function outDir(kind) {
+  const t = saveTo();
+  if (t.base) return path.join(t.base, 'TubeNest', kind === 'audio' ? 'Audio' : '');
   const base = kind === 'audio' ? app.getPath('music') : app.getPath('videos');
   return path.join(base, 'TubeNest');
 }
@@ -298,4 +331,4 @@ function addHistory(job) {
 }
 function forget(id) { writeJson(histPath(), library().filter(x => x.id !== id)); }
 
-module.exports = { E, start, updateEngine, engineState, probe, enqueue, cancel, clearFinished, activeCount, library, forget, outDir, toJson };
+module.exports = { E, cloudFolders, saveTo, setState, start, updateEngine, engineState, probe, enqueue, cancel, clearFinished, activeCount, library, forget, outDir, toJson };

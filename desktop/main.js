@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, clipboard, shell, Notification, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, clipboard, shell, Notification, nativeImage, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const engine = require('./engine');
@@ -49,6 +49,16 @@ sync('version', () => app.getVersion());
 sync('platform', () => 'desktop');
 sync('folders', () => JSON.stringify({ video: engine.outDir('video'), audio: engine.outDir('audio') }));
 sync('openFolder', kind => { const d = engine.outDir(kind || 'video'); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); return true; });
+sync('clouds', () => JSON.stringify({ found: engine.cloudFolders(), saveTo: engine.saveTo().kind }));
+sync('setSaveTo', kind => {
+  if (kind === 'custom') {
+    const r = dialog.showOpenDialogSync(win, { title: 'Pick where TubeNest saves files', properties: ['openDirectory', 'createDirectory'] });
+    if (!r || !r[0]) return false;
+    engine.setState('saveFolder', r[0]);
+  }
+  engine.setState('saveTo', kind);
+  return true;
+});
 sync('open', uri => { shell.openPath(uri); return true; });
 sync('share', uri => { shell.showItemInFolder(uri); return true; });
 sync('openUrl', url => { if (/^https?:/.test(url)) shell.openExternal(url); return true; });

@@ -318,6 +318,12 @@ nav .cnt.on{display:grid}
         <div class="toggle"><div style="font-weight:600">Skip sponsors by default</div><button class="sw" id="defSponsor"></button></div>
         <div class="toggle"><div><div style="font-weight:600">Auto-grab shared links</div><div class="small muted">Share from YouTube starts the download straight away</div></div><button class="sw" id="defAuto"></button></div>
       </div>
+      <div class="card hide" id="cloudCard">
+        <div class="label">Google Drive &amp; OneDrive</div>
+        <div class="toggle"><div style="font-weight:600" id="cloudQ">Save files to</div>
+          <select id="cloudSel"></select></div>
+        <p class="small muted" id="cloudNote" style="margin:8px 0 0"></p>
+      </div>
       <div class="card">
         <div class="label">Download engine (yt-dlp)</div>
         <div class="row between"><div><div style="font-weight:700" id="engVer">…</div><div class="small muted" id="engWhen"></div></div>
@@ -633,6 +639,7 @@ function openItem(id){
   if (files.length>1) h += files.slice(0,30).map((f,i)=>`<button class="sbtn" data-a="playi" data-i="${i}"><span class="e">▶</span><span style="text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span></button>`).join('');
   else h += `<button class="sbtn" data-a="play"><span class="e">▶️</span>Play</button>`;
   h += `<button class="sbtn" data-a="share"><span class="e">${DESK?'📂':'📤'}</span>${DESK?'Show in folder':'Share'}${files.length>1?' (first file)':''}</button>
+        ${cloudBtns()}
         <button class="sbtn" data-a="yt"><span class="e">↗️</span>Open on YouTube</button>
         <button class="sbtn" data-a="again"><span class="e">↻</span>Download again</button>
         <button class="sbtn" data-a="del" style="color:#FF9A9A"><span class="e">🗑️</span>Delete from phone</button>`;
@@ -643,6 +650,7 @@ function openItem(id){
     if (a==='playi'){ const g=files[+b.dataset.i]; TN.open(g.uri,g.mime) }
     if (a==='share') TN.share(f.uri,f.mime);
     if (a==='yt') TN.openUrl(x.url);
+    if (a==='cloud'){ const m=[...new Set(files.map(g=>g.mime))]; TN.toCloud(b.dataset.c, JSON.stringify(files.map(g=>g.uri)), m.length===1?m[0]:(x.kind==='audio'?'audio/*':'video/*')) }
     if (a==='again'){ TN.enqueue(JSON.stringify({url:x.url,kind:x.kind,quality:S.quality,audioFormat:S.audio,playlist:!!x.playlist,title:x.title,thumb:x.thumb})); toast('🥚 Added to the queue'); pullJobs() }
     if (a==='del'){
       if (b.dataset.sure!=='1'){ b.dataset.sure='1'; b.lastChild.textContent=' Tap again to delete'; return }
@@ -654,6 +662,46 @@ function openItem(id){
 function openSheet(){ $('#scrim').classList.add('on'); $('#sheet').classList.add('on') }
 function closeSheet(){ $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on') }
 $('#scrim').onclick=closeSheet;
+
+/* ---------------- Cloud (Google Drive / OneDrive) ---------------- */
+function cloudInfo(){ try{ return JSON.parse(TN.clouds()) }catch(e){ return null } }
+function cloudBtns(){
+  if (DESK) return '';
+  const c=cloudInfo(); if(!c) return '';
+  return c.list.filter(x=>x.installed).map(x=>`<button class="sbtn" data-a="cloud" data-c="${x.id}"><span class="e">☁️</span>Save to ${esc(x.name)}</button>`).join('');
+}
+function paintCloud(){
+  const c=cloudInfo(); if(!c) return;
+  $('#cloudCard').classList.remove('hide');
+  const sel=$('#cloudSel');
+  if (DESK){
+    const f=c.found||{};
+    sel.innerHTML = `<option value="local">This computer only</option>`
+      + `<option value="gdrive" ${f.gdrive?'':'disabled'}>Google Drive${f.gdrive?'':' (not found)'}</option>`
+      + `<option value="onedrive" ${f.onedrive?'':'disabled'}>OneDrive${f.onedrive?'':' (not found)'}</option>`
+      + `<option value="custom">Pick a folder…</option>`;
+    sel.value = c.saveTo;
+    const where = c.saveTo==='gdrive'?'Google Drive':c.saveTo==='onedrive'?'OneDrive':'';
+    $('#cloudNote').innerHTML = where ? `New downloads go into your ${where} folder (TubeNest), so they upload by themselves and also stay on this computer.`
+      : `To save straight to Google Drive or OneDrive, install their desktop app (Google Drive for desktop / OneDrive) and pick it here.`;
+    try{ const f2=JSON.parse(TN.folders()); $('#dlPaths').innerHTML=`Video: ${esc(f2.video)}<br>Audio: ${esc(f2.audio)}`; $('#libSub').innerHTML=`Videos go to <b>${esc(f2.video)}</b>, audio to <b>${esc(f2.audio)}</b>.` }catch(e){}
+  } else {
+    $('#cloudQ').textContent='After each download, also save to';
+    sel.innerHTML = `<option value="">Phone only</option>` + c.list.map(x=>`<option value="${x.id}">Phone + ${esc(x.name)}${x.installed?'':' (app not installed)'}</option>`).join('');
+    sel.value = c.auto||'';
+    const cur=c.list.find(x=>x.id===c.auto);
+    $('#cloudNote').innerHTML = cur ? (cur.installed ? `Every video stays on your phone. When it finishes, ${esc(cur.name)} opens with the file ready: tap <b>Upload</b> (or Save). If TubeNest is in the background, tap the "Saved" notification.`
+        : `Install the ${esc(cur.name)} app from Play Store and sign in, then this works.`)
+      : `Videos stay on your phone. You can also send any saved video to Google Drive or OneDrive from the Library.`;
+  }
+}
+$('#cloudSel').onchange=e=>{
+  const v=e.target.value;
+  if (DESK){ if(!TN.setSaveTo(v)) toast('No folder picked'); else toast('Saved') }
+  else TN.setCloudAuto(v);
+  paintCloud();
+};
+paintCloud();
 
 /* ---------------- Settings ---------------- */
 $('#defQ').value=S.quality; $('#defA').value=S.audio;
@@ -769,6 +817,7 @@ pullJobs();
 setInterval(()=>{ if (S.screen==='queue') renderJobs() }, 5000);
 
 /* ---------------- Demo bridge for browser previews ---------------- */
+var demoCloud='gdrive';
 function makeDemo(){
   const thumb=(a,b)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="160" height="90" fill="url(#g)"/><circle cx="120" cy="30" r="14" fill="#fff" opacity=".35"/><path d="M0 90 L50 45 L80 70 L110 50 L160 90Z" fill="#000" opacity=".25"/></svg>`);
   let jobs=[
@@ -793,7 +842,9 @@ function makeDemo(){
     enqueue(s){ const o=JSON.parse(s); jobs.unshift(Object.assign({id:'n'+Date.now(),status:'queued',progress:0,stage:'Waiting in line',files:[]},o)); return 'x' },
     cancel(){}, clearFinished(){ jobs=jobs.filter(j=>j.status==='running'||j.status==='queued') },
     jobs:()=>JSON.stringify(jobs), library:()=>JSON.stringify(lib), deleteItem:()=>true, forget(){},
-    open(){}, share(){}, openUrl(){}, toast:m=>toast(m), version:()=>'1.0 (preview)'
+    open(){}, share(){}, openUrl(){}, toast:m=>toast(m), version:()=>'1.0 (preview)',
+    clouds:()=>JSON.stringify({auto:demoCloud,list:[{id:'gdrive',name:'Google Drive',installed:true},{id:'onedrive',name:'OneDrive',installed:true}]}),
+    setCloudAuto(v){ demoCloud=v }, toCloud(id){ toast('Opening '+(id==='gdrive'?'Google Drive':'OneDrive')+'…'); return true }
   };
 }
 </script>

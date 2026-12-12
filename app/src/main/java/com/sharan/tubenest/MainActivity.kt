@@ -71,6 +71,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() { super.onResume(); visible = this }
+    override fun onPause() { if (visible === this) visible = null; super.onPause() }
+
+    companion object { @Volatile var visible: MainActivity? = null }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleShare(intent)
@@ -161,6 +166,24 @@ class MainActivity : AppCompatActivity() {
             val sb = StringBuilder()
             for (i in 0 until clip.itemCount) sb.append(clip.getItemAt(i).coerceToText(this@MainActivity)).append('\n')
             return sb.toString()
+        }
+
+        /** Which cloud apps are on the phone, and which one gets every download automatically. */
+        @JavascriptInterface fun clouds(): String {
+            val o = JSONObject().put("auto", Cloud.auto)
+            val a = JSONArray()
+            for (id in Cloud.targets.keys) a.put(JSONObject().put("id", id).put("name", Cloud.label(id))
+                .put("installed", Cloud.installed(this@MainActivity, id)))
+            return o.put("list", a).toString()
+        }
+        @JavascriptInterface fun setCloudAuto(id: String) { Cloud.auto = id }
+        @JavascriptInterface fun toCloud(id: String, urisJson: String, mime: String): Boolean {
+            val arr = JSONArray(urisJson)
+            val uris = (0 until arr.length()).map { Uri.parse(arr.getString(it)) }
+            val i = Cloud.intent(this@MainActivity, id, uris, mime.ifEmpty { "*/*" }) ?: run {
+                toast(Cloud.label(id) + " app isn't installed. Get it from Play Store."); return false }
+            runOnUiThread { try { startActivity(i) } catch (e: Exception) { toast("Couldn't open " + Cloud.label(id)) } }
+            return true
         }
 
         @JavascriptInterface fun toast(msg: String) = this@MainActivity.toast(msg)
