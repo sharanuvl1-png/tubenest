@@ -51,13 +51,18 @@ sync('folders', () => JSON.stringify({ video: engine.outDir('video'), audio: eng
 sync('openFolder', kind => { const d = engine.outDir(kind || 'video'); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); return true; });
 sync('clouds', () => JSON.stringify({ found: engine.cloudFolders(), saveTo: engine.saveTo().kind }));
 sync('setSaveTo', kind => {
+  const found = engine.cloudFolders();
+  if (kind === 'gdrive' || kind === 'onedrive') {
+    if (!found[kind]) return 'missing';
+  }
   if (kind === 'custom') {
-    const r = dialog.showOpenDialogSync(win, { title: 'Pick where TubeNest saves files', properties: ['openDirectory', 'createDirectory'] });
-    if (!r || !r[0]) return false;
+    const start = found.gdrive || engine.outDir('video');
+    const r = dialog.showOpenDialogSync(win, { title: 'Choose where TubeNest saves videos', defaultPath: start, properties: ['openDirectory', 'createDirectory'] });
+    if (!r || !r[0]) return 'cancel';
     engine.setState('saveFolder', r[0]);
   }
   engine.setState('saveTo', kind);
-  return true;
+  return 'ok';
 });
 sync('open', uri => { shell.openPath(uri); return true; });
 sync('share', uri => { shell.showItemInFolder(uri); return true; });

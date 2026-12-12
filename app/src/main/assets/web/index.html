@@ -333,7 +333,7 @@ nav .cnt.on{display:grid}
       <div class="card hide" id="dlFolder">
         <div class="label">Where files go</div>
         <div class="small muted" id="dlPaths"></div>
-        <div class="row" style="margin-top:10px"><button class="mini" data-k="video">📂 Videos folder</button><button class="mini" data-k="audio">📂 Music folder</button></div>
+        <div class="row" style="margin-top:10px"><button class="mini" data-k="video">📂 Videos folder</button><button class="mini" data-k="audio">📂 Music folder</button><button class="mini hot" id="chgFolder">Change folder</button></div>
       </div>
       <div class="card small muted">
         <b style="color:var(--text)">About</b><br>
@@ -416,6 +416,7 @@ function show(s){
   $('#main').scrollTop = 0;
   if (s==='lib') loadLib();
   if (s==='queue') renderJobs();
+  if (s==='set') paintCloud();
 }
 $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
 window.tnBack = () => {
@@ -676,15 +677,18 @@ function paintCloud(){
   const sel=$('#cloudSel');
   if (DESK){
     const f=c.found||{};
-    sel.innerHTML = `<option value="local">This computer only</option>`
-      + `<option value="gdrive" ${f.gdrive?'':'disabled'}>Google Drive${f.gdrive?'':' (not found)'}</option>`
-      + `<option value="onedrive" ${f.onedrive?'':'disabled'}>OneDrive${f.onedrive?'':' (not found)'}</option>`
-      + `<option value="custom">Pick a folder…</option>`;
+    sel.innerHTML = `<option value="local">This computer (Videos / Music)</option>`
+      + `<option value="gdrive">Google Drive${f.gdrive?'':' (needs setup)'}</option>`
+      + `<option value="onedrive">OneDrive${f.onedrive?'':' (needs setup)'}</option>`
+      + `<option value="custom">A folder I choose…</option>`;
     sel.value = c.saveTo;
+    let fv=''; try{ const f2=JSON.parse(TN.folders()); fv=f2.video;
+      $('#dlPaths').innerHTML=`Video: ${esc(f2.video)}<br>Audio: ${esc(f2.audio)}`; $('#libSub').innerHTML=`Videos go to <b>${esc(f2.video)}</b>, audio to <b>${esc(f2.audio)}</b>.` }catch(e){}
     const where = c.saveTo==='gdrive'?'Google Drive':c.saveTo==='onedrive'?'OneDrive':'';
-    $('#cloudNote').innerHTML = where ? `New downloads go into your ${where} folder (TubeNest), so they upload by themselves and also stay on this computer.`
-      : `To save straight to Google Drive or OneDrive, install their desktop app (Google Drive for desktop / OneDrive) and pick it here.`;
-    try{ const f2=JSON.parse(TN.folders()); $('#dlPaths').innerHTML=`Video: ${esc(f2.video)}<br>Audio: ${esc(f2.audio)}`; $('#libSub').innerHTML=`Videos go to <b>${esc(f2.video)}</b>, audio to <b>${esc(f2.audio)}</b>.` }catch(e){}
+    $('#cloudNote').innerHTML = (where ? `Downloads go into your ${where} folder, so they upload by themselves and also stay on this computer.<br>`
+      : `Now saving to <b>${esc(fv)}</b>.<br>`)
+      + (f.gdrive ? '' : `Google Drive needs the free <b>Google Drive for desktop</b> app, signed in with your Gmail. <a href="#" id="getGd" style="color:var(--text);font-weight:700;text-decoration:underline">Get it here</a>, then choose Google Drive above (or "A folder I choose…" to pick a Drive folder).`);
+    const g=$('#getGd'); if(g) g.onclick=e=>{ e.preventDefault(); TN.openUrl('https://www.google.com/drive/download/') };
   } else {
     $('#cloudQ').textContent='After each download, also save to';
     sel.innerHTML = `<option value="">Phone only</option>` + c.list.map(x=>`<option value="${x.id}">Phone + ${esc(x.name)}${x.installed?'':' (app not installed)'}</option>`).join('');
@@ -697,7 +701,11 @@ function paintCloud(){
 }
 $('#cloudSel').onchange=e=>{
   const v=e.target.value;
-  if (DESK){ if(!TN.setSaveTo(v)) toast('No folder picked'); else toast('Saved') }
+  if (DESK){
+    const r=TN.setSaveTo(v);
+    if (r==='missing'){ toast((v==='gdrive'?'Google Drive':'OneDrive')+' for desktop is not set up on this computer'); if(v==='gdrive') TN.openUrl('https://www.google.com/drive/download/') }
+    else if (r==='ok') toast('Saved. New downloads go there');
+  }
   else TN.setCloudAuto(v);
   paintCloud();
 };
@@ -764,6 +772,7 @@ if (DESK){
   }catch(e){}
   $('#libFolders').classList.remove('hide'); $('#dlFolder').classList.remove('hide');
   $$('#libFolders .mini, #dlFolder .mini').forEach(b=>b.onclick=()=>TN.openFolder(b.dataset.k));
+  $('#chgFolder').onclick=()=>{ if (TN.setSaveTo('custom')==='ok') toast('Saved. New downloads go there'); paintCloud() };
   window.tnLibChanged = loadLib;
 }
 // Paste or drop a link anywhere (laptop and browser).

@@ -228,6 +228,7 @@ function saveTo() {
 
 function outDir(kind) {
   const t = saveTo();
+  if (t.kind === 'custom') return kind === 'audio' ? path.join(t.base, 'Audio') : t.base;
   if (t.base) return path.join(t.base, 'TubeNest', kind === 'audio' ? 'Audio' : '');
   const base = kind === 'audio' ? app.getPath('music') : app.getPath('videos');
   return path.join(base, 'TubeNest');
