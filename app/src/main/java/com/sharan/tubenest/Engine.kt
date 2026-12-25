@@ -138,7 +138,7 @@ object Engine {
 
     // ---------- Search YouTube inside the app ----------
 
-    /** Runs a YouTube search (a results URL the screen builds) and returns items [start..end]. */
+    /** Runs a YouTube search (a results URL the screen builds) and returns items start to end. */
     fun search(reqId: String, url: String, start: Int, end: Int) {
         bg.execute {
             val out = JSONObject().put("reqId", reqId).put("start", start)
