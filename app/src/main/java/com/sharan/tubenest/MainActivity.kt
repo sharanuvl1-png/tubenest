@@ -48,6 +48,8 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
                 if (u.host == "appassets.androidplatform.net") return false
+                // The YouTube preview player lives in an iframe; let it load inside the app.
+                if (!request.isForMainFrame) return false
                 startActivity(Intent(Intent.ACTION_VIEW, u)); return true
             }
 
@@ -113,6 +115,12 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun engine(): String = Engine.engineState().toString()
         @JavascriptInterface fun updateEngine() = Engine.updateEngine()
         @JavascriptInterface fun probe(reqId: String, url: String, playlist: Boolean) = Engine.probe(reqId, url, playlist)
+        @JavascriptInterface fun search(reqId: String, url: String, start: Int, end: Int) = Engine.search(reqId, url, start, end)
+        @JavascriptInterface fun notes(reqId: String, url: String) = Engine.notes(reqId, url)
+        @JavascriptInterface fun copy(text: String) {
+            val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("TubeNest", text))
+        }
         @JavascriptInterface fun enqueue(spec: String): String = Engine.enqueue(JSONObject(spec)).id
         @JavascriptInterface fun cancel(id: String) = Engine.cancel(id)
         @JavascriptInterface fun clearFinished() = Engine.clearFinished()

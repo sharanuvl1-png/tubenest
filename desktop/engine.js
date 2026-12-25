@@ -134,6 +134,49 @@ async function probe(reqId, url, playlist) {
   emit('probe', ev);
 }
 
+// ---------- search YouTube inside the app ----------
+async function search(reqId, url, start, end) {
+  const ev = { reqId, start };
+  try {
+    await waitReady();
+    const out = await run([...baseArgs(), '--dump-single-json', '--flat-playlist', '--skip-download', '--playlist-items', `${start}:${end}`, url]);
+    ev.ok = true; ev.items = searchItems(JSON.parse(out));
+  } catch (e) { ev.ok = false; ev.error = friendly(e.stderr || e.message); }
+  emit('search', ev);
+}
+// ---------- key takeaways: the talk's own captions, chapters and description ----------
+async function notes(reqId, url) {
+  const ev = { reqId };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tn-notes-'));
+  try {
+    await waitReady();
+    let failure = null;
+    try {
+      await run([...baseArgs(), '-o', path.join(dir, 'v.%(ext)s'), '--skip-download', '--no-playlist', '--ignore-errors',
+        '--write-info-json', '--write-subs', '--write-auto-subs', '--sub-langs', 'en,en-US,en-GB,en-IN,en-orig,hi', '--sub-format', 'vtt', url]);
+    } catch (e) { failure = e; }
+    const infoP = path.join(dir, 'v.info.json');
+    if (!fs.existsSync(infoP)) throw failure || new Error("Couldn't read this video");
+    const j = JSON.parse(fs.readFileSync(infoP, 'utf8'));
+    const subs = fs.readdirSync(dir).filter(f => f.endsWith('.vtt'));
+    const order = ['en', 'en-US', 'en-GB', 'en-IN', 'en-orig', 'hi'];
+    const pick = order.map(l => `v.${l}.vtt`).find(n => subs.includes(n)) || subs[0];
+    Object.assign(ev, { ok: true, id: j.id, title: j.title || '', channel: j.channel || j.uploader || '', duration: j.duration || 0,
+      description: (j.description || '').slice(0, 6000),
+      chapters: (j.chapters || []).map(c => ({ start: c.start_time || 0, title: c.title || '' })),
+      lang: pick ? pick.slice(2, -4) : '', vtt: pick ? fs.readFileSync(path.join(dir, pick), 'utf8').slice(0, 3000000) : '' });
+  } catch (e) { ev.ok = false; ev.error = friendly(e.stderr || e.message); }
+  finally { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }
+  emit('notes', ev);
+}
+
+function searchItems(j) {
+  return (j.entries || []).filter(e => e && String(e.id || '').length === 11 && /watch\?v=|\/shorts\//.test(e.url || ''))
+    .map(e => ({ id: e.id, url: e.url, title: e.title || '', channel: e.channel || e.uploader || '', duration: e.duration || 0,
+      views: e.view_count || 0, live: e.live_status === 'is_live' || e.live_status === 'is_upcoming',
+      isShort: /\/shorts\//.test(e.url), thumb: `https://i.ytimg.com/vi/${e.id}/mqdefault.jpg` }));
+}
+
 function lastThumb(o) { const t = o.thumbnails || []; return t.length ? (t[t.length - 1].url || '') : (o.thumbnail || ''); }
 function summarise(j, url) {
   const isList = j._type === 'playlist' || Array.isArray(j.entries);
@@ -332,4 +375,4 @@ function addHistory(job) {
 }
 function forget(id) { writeJson(histPath(), library().filter(x => x.id !== id)); }
 
-module.exports = { E, cloudFolders, saveTo, setState, state, start, updateEngine, engineState, probe, enqueue, cancel, clearFinished, activeCount, library, forget, outDir, toJson };
+module.exports = { E, cloudFolders, saveTo, setState, state, start, updateEngine, engineState, probe, search, searchItems, notes, enqueue, cancel, clearFinished, activeCount, library, forget, outDir, toJson };

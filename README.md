@@ -15,6 +15,8 @@ Files are saved to `Movies/TubeNest` (video) and `Music/TubeNest` (audio), so th
 - **Single**: paste or share a link, see title/thumbnail, pick quality (Best, 4K…360p; only real options are enabled).
 - **Batch**: paste any messy text; every YouTube link in it is found and queued.
 - **Playlist**: playlists, channels and `@channel/shorts` (every Short of a channel).
+- **Search**: search YouTube inside the app, with topic shelves (Presenting, Leadership, Coaching, Speak clearly, Big talks), length filters and Newest. Tap a result to preview it, tap ⬇ to save it.
+- **Key takeaways**: for any result or saved video, TubeNest reads the talk's own captions and chapters and picks out the key lines, one thing to try at work and the big ideas (no AI, nothing made up). "Deeper summary in Claude" copies the transcript and opens Claude. "Practise it" opens Speak Up in Rise.
 - **Audio only**: MP3 or M4A with cover art.
 - Subtitles (English/Hindi) built into the video, SponsorBlock skipping.
 - Background downloads with a notification, 2 at a time.

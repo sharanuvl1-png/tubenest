@@ -136,6 +136,101 @@ object Engine {
         }
     }
 
+    // ---------- Search YouTube inside the app ----------
+
+    /** Runs a YouTube search (a results URL the screen builds) and returns items start to end. */
+    fun search(reqId: String, url: String, start: Int, end: Int) {
+        bg.execute {
+            val out = JSONObject().put("reqId", reqId).put("start", start)
+            try {
+                waitReady()
+                val r = YoutubeDLRequest(url)
+                r.addOption("--dump-single-json")
+                r.addOption("--flat-playlist")
+                r.addOption("--skip-download")
+                r.addOption("--no-warnings")
+                r.addOption("--playlist-items", "$start:$end")
+                val res = YoutubeDL.getInstance().execute(r, "search-$reqId")
+                out.put("ok", true).put("items", searchItems(JSONObject(res.out)))
+            } catch (e: Throwable) {
+                out.put("ok", false).put("error", friendly(e))
+            }
+            emit("search", out)
+        }
+    }
+
+    // ---------- Key takeaways: fetch the talk's own captions, chapters and description ----------
+
+    fun notes(reqId: String, url: String) {
+        bg.execute {
+            val out = JSONObject().put("reqId", reqId)
+            val dir = File(app.cacheDir, "notes/$reqId").apply { mkdirs() }
+            try {
+                waitReady()
+                val r = YoutubeDLRequest(url)
+                r.addOption("-o", dir.absolutePath + "/v.%(ext)s")
+                r.addOption("--skip-download")
+                r.addOption("--no-playlist")
+                r.addOption("--no-warnings")
+                r.addOption("--ignore-errors")
+                r.addOption("--write-info-json")
+                r.addOption("--write-subs"); r.addOption("--write-auto-subs")
+                r.addOption("--sub-langs", "en,en-US,en-GB,en-IN,en-orig,hi")
+                r.addOption("--sub-format", "vtt")
+                var failure: Throwable? = null
+                // A missing caption track can make yt-dlp exit with an error; the info file is still useful.
+                try { YoutubeDL.getInstance().execute(r, "notes-$reqId") } catch (e: Throwable) { failure = e }
+                val info = File(dir, "v.info.json")
+                if (!info.exists()) throw failure ?: IllegalStateException("Couldn't read this video")
+                val j = JSONObject(info.readText())
+                val chapters = JSONArray()
+                j.optJSONArray("chapters")?.let { c ->
+                    for (i in 0 until c.length()) c.optJSONObject(i)?.let {
+                        chapters.put(JSONObject().put("start", it.optDouble("start_time", 0.0)).put("title", it.optString("title")))
+                    }
+                }
+                val order = listOf("en", "en-US", "en-GB", "en-IN", "en-orig", "hi")
+                val subs = dir.listFiles { f -> f.name.endsWith(".vtt") }?.toList() ?: emptyList()
+                val pick = order.firstNotNullOfOrNull { l -> subs.find { it.name == "v.$l.vtt" } } ?: subs.firstOrNull()
+                out.put("ok", true)
+                    .put("id", j.optString("id")).put("title", j.optString("title"))
+                    .put("channel", j.optString("channel", j.optString("uploader", "")))
+                    .put("duration", j.optDouble("duration", 0.0))
+                    .put("description", j.optString("description").take(6000))
+                    .put("chapters", chapters)
+                    .put("lang", pick?.name?.removePrefix("v.")?.removeSuffix(".vtt") ?: "")
+                    .put("vtt", pick?.readText()?.take(3_000_000) ?: "")
+            } catch (e: Throwable) {
+                out.put("ok", false).put("error", friendly(e))
+            } finally {
+                dir.deleteRecursively()
+            }
+            emit("notes", out)
+        }
+    }
+
+    private fun searchItems(j: JSONObject): JSONArray {
+        val list = JSONArray()
+        val entries = j.optJSONArray("entries") ?: return list
+        for (i in 0 until entries.length()) {
+            val e = entries.optJSONObject(i) ?: continue
+            val id = e.optString("id")
+            val u = e.optString("url")
+            // Only real videos and Shorts (skip channels and playlists mixed into results).
+            if (id.length != 11 || !(u.contains("watch?v=") || u.contains("/shorts/"))) continue
+            list.put(JSONObject()
+                .put("id", id).put("url", u)
+                .put("title", e.optString("title"))
+                .put("channel", e.optString("channel", e.optString("uploader", "")))
+                .put("duration", e.optDouble("duration", 0.0))
+                .put("views", e.optLong("view_count", 0))
+                .put("live", e.optString("live_status") == "is_live" || e.optString("live_status") == "is_upcoming")
+                .put("isShort", u.contains("/shorts/"))
+                .put("thumb", "https://i.ytimg.com/vi/$id/mqdefault.jpg"))
+        }
+        return list
+    }
+
     private fun summarise(j: JSONObject, url: String): JSONObject {
         val s = JSONObject()
         val isList = j.optString("_type") == "playlist" || j.has("entries")

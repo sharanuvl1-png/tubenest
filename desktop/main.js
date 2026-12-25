@@ -38,6 +38,9 @@ const sync = (name, fn) => ipcMain.on(name, (e, ...a) => { try { e.returnValue =
 sync('engine', () => JSON.stringify(engine.engineState()));
 sync('updateEngine', () => { engine.updateEngine(); return true; });
 sync('probe', (id, url, pl) => { engine.probe(id, url, pl); return true; });
+sync('search', (id, url, a, b) => { engine.search(id, url, a, b); return true; });
+sync('notes', (id, url) => { engine.notes(id, url); return true; });
+sync('copy', (t) => { clipboard.writeText(String(t || '')); return true; });
 sync('enqueue', spec => engine.enqueue(JSON.parse(spec)));
 sync('cancel', id => { engine.cancel(id); return true; });
 sync('clearFinished', () => { engine.clearFinished(); return true; });
