@@ -2,7 +2,7 @@
 const { ipcRenderer } = require('electron');
 const s = (n) => (...a) => ipcRenderer.sendSync(n, ...a);
 window.TN = {
-  engine: s('engine'), updateEngine: s('updateEngine'), probe: s('probe'), enqueue: s('enqueue'),
+  engine: s('engine'), updateEngine: s('updateEngine'), probe: s('probe'), search: s('search'), notes: s('notes'), copy: s('copy'), enqueue: s('enqueue'),
   cancel: s('cancel'), clearFinished: s('clearFinished'), jobs: s('jobs'), library: s('library'),
   forget: s('forget'), clipboard: s('clipboard'), version: s('version'), platform: s('platform'),
   folders: s('folders'), openFolder: s('openFolder'), open: s('open'), share: s('share'),

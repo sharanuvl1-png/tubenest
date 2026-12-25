@@ -154,7 +154,7 @@ textarea:focus{border-color:var(--pink)}
 select{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;outline:0}
 select option{background:#22143A}
 
-nav{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;height:var(--nav);display:grid;grid-template-columns:repeat(4,1fr);background:rgba(34,20,58,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+nav{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;height:var(--nav);display:grid;grid-template-columns:repeat(5,1fr);background:rgba(34,20,58,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--dim);transition:color .2s}
 nav button svg{width:24px;height:24px;transition:transform .3s cubic-bezier(.5,1.8,.4,1)}
 nav button.on{color:var(--text)}
@@ -168,7 +168,7 @@ nav .cnt.on{display:grid}
 /* laptop / wide screens */
 @media (min-width:760px){
   .app{max-width:760px;margin:0 auto;width:100%}
-  nav{left:50%;right:auto;width:560px;transform:translateX(-50%)}
+  nav{left:50%;right:auto;width:640px;transform:translateX(-50%)}
   .lib{grid-template-columns:repeat(3,1fr)}
   h2{font-size:30px}
 }
@@ -183,6 +183,34 @@ nav .cnt.on{display:grid}
 ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.24);background-clip:padding-box}
 .update{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:18px;background:linear-gradient(120deg,rgba(75,227,172,.18),rgba(108,198,255,.18));border:1px solid rgba(75,227,172,.45)}
 .update b{display:block}
+/* search */
+.shelf{margin-bottom:14px}
+.shelf .sh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;margin:0 2px 8px}
+.shelf .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+.shelf .chips::-webkit-scrollbar{display:none}
+.shelf .chip{white-space:nowrap;flex:none}
+.res{display:flex;gap:12px;align-items:center;padding:10px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;text-align:left;width:100%}
+.res .thumb{width:128px}
+.res .info{flex:1;min-width:0}
+.res .t{font-weight:700;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.res .m{font-size:12px;color:var(--mute);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl{width:44px;height:44px;border-radius:14px;background:var(--grad);display:grid;place-items:center;flex:none;box-shadow:0 6px 18px rgba(224,69,123,.35)}
+.dl:active{transform:scale(.9)}
+.dl.done{background:var(--card2);box-shadow:none;color:var(--mint);font-weight:800}
+.sfil{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.sfil .chip{padding:6px 11px;font-size:12.5px}
+.sheet.tall{max-height:90vh;overflow-y:auto}
+.player{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin-bottom:12px}
+.player iframe,.player img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.sacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sacts .mini{padding:12px 8px;font-size:13.5px;border-radius:14px}
+/* takeaways */
+.tk h3{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:16px 2px 8px}
+.pt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin-bottom:8px;background:rgba(0,0,0,.22);border-radius:14px;text-align:left;width:100%;font-size:14px;line-height:1.45}
+.pt .ts{flex:none;font-size:11.5px;font-weight:800;padding:3px 7px;border-radius:7px;background:var(--card2);color:var(--sky);margin-top:1px}
+.try{padding:14px;border-radius:18px;background:linear-gradient(120deg,rgba(255,94,98,.18),rgba(255,179,71,.18));border:1px solid rgba(255,179,71,.45);font-size:14.5px;line-height:1.45}
+.kw{display:flex;flex-wrap:wrap;gap:6px}
+.kw span{padding:4px 10px;border-radius:99px;background:var(--card2);font-size:12.5px;font-weight:600}
 </style>
 </head>
 <body>
@@ -282,6 +310,34 @@ nav .cnt.on{display:grid}
       </div>
     </section>
 
+    <!-- ============ SEARCH ============ -->
+    <section class="screen" id="s-find">
+      <h2>Find something to learn</h2>
+      <p class="sub">Search YouTube, preview, then tap <b>⬇</b> to save it.</p>
+      <div class="card">
+        <form class="field" id="qForm" autocomplete="off">
+          <input id="q" type="search" enterkeyhint="search" placeholder="Search YouTube">
+          <button class="iconbtn" type="submit" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></button>
+        </form>
+        <div class="sfil" id="lenChips">
+          <button class="chip on" data-len="0">Any length</button>
+          <button class="chip" data-len="1">Under 4 min</button>
+          <button class="chip" data-len="3">4 to 20 min</button>
+          <button class="chip" data-len="2">Talks 20+ min</button>
+          <button class="chip" data-sort="new">Newest</button>
+        </div>
+      </div>
+      <div id="findHome">
+        <div id="recentBox" class="shelf hide"><div class="sh">🕘 Recent<button class="mini" id="recentClear" style="margin-left:auto">Clear</button></div><div class="chips" id="recent"></div></div>
+        <div id="shelves"></div>
+      </div>
+      <div id="findRes" class="hide">
+        <div class="row between" style="margin:2px 2px 10px"><span class="small muted" id="resInfo"></span><button class="mini" id="resBack">Topics</button></div>
+        <div id="results"></div>
+        <button class="mini" id="more" style="width:100%;padding:12px;margin-top:4px">Show more</button>
+      </div>
+    </section>
+
     <!-- ============ QUEUE ============ -->
     <section class="screen" id="s-queue">
       <div class="row between"><h2>Queue</h2><button class="mini" id="clearDone">Clear finished</button></div>
@@ -344,6 +400,7 @@ nav .cnt.on{display:grid}
 
   <nav id="nav">
     <button class="on" data-s="grab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Grab</button>
+    <button data-s="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>Search</button>
     <button data-s="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>Queue<span class="cnt" id="qCnt">0</span></button>
     <button data-s="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11h18c-.4 5-4.4 9-9 9s-8.6-4-9-9z"/><path d="M12 3c2.5 0 4 3 4 5.5S14.2 11 12 11s-4-1-4-2.5S9.5 3 12 3z"/></svg>Library</button>
     <button data-s="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
@@ -417,6 +474,7 @@ function show(s){
   if (s==='lib') loadLib();
   if (s==='queue') renderJobs();
   if (s==='set') paintCloud();
+  if (s==='find') paintFind();
 }
 $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
 window.tnBack = () => {
@@ -641,6 +699,7 @@ function openItem(id){
   else h += `<button class="sbtn" data-a="play"><span class="e">▶️</span>Play</button>`;
   h += `<button class="sbtn" data-a="share"><span class="e">${DESK?'📂':'📤'}</span>${DESK?'Show in folder':'Share'}${files.length>1?' (first file)':''}</button>
         ${cloudBtns()}
+        ${x.playlist?'':`<button class="sbtn" data-a="notes"><span class="e">📝</span>Key takeaways</button>`}
         <button class="sbtn" data-a="yt"><span class="e">↗️</span>Open on YouTube</button>
         <button class="sbtn" data-a="again"><span class="e">↻</span>Download again</button>
         <button class="sbtn" data-a="del" style="color:#FF9A9A"><span class="e">🗑️</span>Delete from phone</button>`;
@@ -651,6 +710,7 @@ function openItem(id){
     if (a==='playi'){ const g=files[+b.dataset.i]; TN.open(g.uri,g.mime) }
     if (a==='share') TN.share(f.uri,f.mime);
     if (a==='yt') TN.openUrl(x.url);
+    if (a==='notes'){ openNotes({url:x.url, id:vidKey(x.url), title:x.title}); return }
     if (a==='cloud'){ const m=[...new Set(files.map(g=>g.mime))]; TN.toCloud(b.dataset.c, JSON.stringify(files.map(g=>g.uri)), m.length===1?m[0]:(x.kind==='audio'?'audio/*':'video/*')) }
     if (a==='again'){ TN.enqueue(JSON.stringify({url:x.url,kind:x.kind,quality:S.quality,audioFormat:S.audio,playlist:!!x.playlist,title:x.title,thumb:x.thumb})); toast('🥚 Added to the queue'); pullJobs() }
     if (a==='del'){
@@ -661,7 +721,7 @@ function openItem(id){
   });
 }
 function openSheet(){ $('#scrim').classList.add('on'); $('#sheet').classList.add('on') }
-function closeSheet(){ $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on') }
+function closeSheet(){ $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); $('#sheet').classList.remove('tall'); setTimeout(()=>{ if(!$('#sheet').classList.contains('on')) $$('#sheetBody iframe').forEach(f=>f.remove()) },50) }
 $('#scrim').onclick=closeSheet;
 
 /* ---------------- Cloud (Google Drive / OneDrive) ---------------- */
@@ -748,10 +808,12 @@ window.tnEvent = ev => {
       renderPl(); refreshGo();
     }
   }
+  if (ev.type==='search') onSearch(ev);
+  if (ev.type==='notes') onNotes(ev);
   if (ev.type==='job'){
     const i=S.jobs.findIndex(j=>j.id===ev.id);
     if (i<0) S.jobs.unshift(ev); else S.jobs[i]=ev;
-    renderJobs();
+    renderJobs(); if (S.screen==='find') paintMarks();
     if (ev.status==='done'){ toast('✅ Saved: '+ev.title.slice(0,40)); if (S.screen==='lib') loadLib() }
     if (ev.status==='error' && S.screen!=='queue') toast('⚠️ A download failed, see Queue');
   }
@@ -821,6 +883,292 @@ async function checkAppUpdate(){
 }
 setTimeout(checkAppUpdate, 2500);
 
+/* ---------------- Search YouTube ---------------- */
+const SHELVES = [
+  {e:'🎤', t:'Presenting', q:['presentation skills','how to start a presentation','storytelling for leaders','presenting to executives','slide design tips','handling Q&A in presentations']},
+  {e:'🧭', t:'Leadership', q:['executive presence','leading through change','strategic thinking for leaders','first time director advice','building high performing teams','decision making under pressure']},
+  {e:'🤝', t:'Coaching', q:['coaching conversations GROW model','how to give feedback','coaching your team as a manager','powerful coaching questions','difficult conversations at work','one on one meetings that work']},
+  {e:'🗣️', t:'Speak clearly', q:['speak with confidence','how to speak clearly and concisely','think on your feet','stop saying um','voice and pace for speakers','impromptu speaking framework']},
+  {e:'💡', t:'Big talks', q:['TED talk leadership','TED talk communication','Simon Sinek leadership','Julian Treasure how to speak','Harvard Business Review leadership','Stanford GSB communication']},
+];
+const F = { q:'', len:0, sort:'', items:[], reqId:'', loading:false, end:0, done:false, err:'' };
+const SEARCH_PAGE = 20;
+function searchUrl(q, len, sort){
+  const b = []; if (sort==='new') b.push(8,2);
+  const f = [0x10,1]; if (len) f.push(0x18,len);
+  b.push(0x12, f.length, ...f);
+  return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q)+'&sp='+encodeURIComponent(btoa(String.fromCharCode(...b)));
+}
+function paintFind(){
+  const rec = store.get('recentQ', []);
+  $('#recentBox').classList.toggle('hide', !rec.length);
+  $('#recent').innerHTML = rec.map(r=>`<button class="chip" data-q="${esc(r)}">${esc(r)}</button>`).join('');
+  $('#shelves').innerHTML = SHELVES.map(s=>`<div class="shelf"><div class="sh">${s.e} ${esc(s.t)}</div><div class="chips">${s.q.map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`).join('');
+  $$('#findHome [data-q]').forEach(b=>b.onclick=()=>{ $('#q').value=b.dataset.q; runSearch(b.dataset.q) });
+}
+$('#recentClear').onclick = ()=>{ store.set('recentQ', []); paintFind() };
+$('#qForm').onsubmit = e=>{ e.preventDefault(); $('#q').blur(); runSearch($('#q').value) };
+$$('#lenChips [data-len]').forEach(c=>c.onclick=()=>{ F.len=+c.dataset.len; $$('#lenChips [data-len]').forEach(x=>x.classList.toggle('on',x===c)); if (F.q) runSearch(F.q) });
+$('#lenChips [data-sort]').onclick = function(){ F.sort = F.sort ? '' : 'new'; this.classList.toggle('on', !!F.sort); if (F.q) runSearch(F.q) };
+$('#resBack').onclick = ()=>{ F.q=''; $('#q').value=''; $('#findRes').classList.add('hide'); $('#findHome').classList.remove('hide'); paintFind() };
+$('#more').onclick = ()=>fetchPage();
+function runSearch(raw){
+  const q = (raw||'').trim(); if (!q) return;
+  const l = findLinks(q);
+  if (l.length){ window.tnEvent({type:'share', text:l.join('\n')}); return }   // a pasted link goes to Grab
+  F.q=q; F.items=[]; F.end=0; F.done=false; F.err='';
+  const rec = store.get('recentQ', []).filter(x=>x.toLowerCase()!==q.toLowerCase()); rec.unshift(q); store.set('recentQ', rec.slice(0,8));
+  $('#findHome').classList.add('hide'); $('#findRes').classList.remove('hide');
+  fetchPage();
+}
+function fetchPage(){
+  if (F.loading || F.done) return;
+  F.loading=true; F.err='';
+  F.reqId = 's'+(++S.probeId);
+  TN.search(F.reqId, searchUrl(F.q, F.len, F.sort), F.end+1, F.end+SEARCH_PAGE);
+  renderResults();
+}
+function onSearch(ev){
+  if (ev.reqId!==F.reqId) return;
+  F.loading=false;
+  if (!ev.ok){ F.err=ev.error; renderResults(); return }
+  const have = new Set(F.items.map(i=>i.id));
+  const add = (ev.items||[]).filter(i=>!have.has(i.id));
+  F.items.push(...add); F.end += SEARCH_PAGE;
+  if (!(ev.items||[]).length) F.done=true;
+  renderResults();
+}
+function savedState(id){
+  if (S.jobs.some(j=>vidKey(j.url)===id && (j.status==='queued'||j.status==='running'))) return 'q';
+  if (S.jobs.some(j=>vidKey(j.url)===id && j.status==='done') || S.lib.some(x=>vidKey(x.url)===id)) return 'd';
+  return '';
+}
+function markHtml(id){ const s=savedState(id); return s==='q' ? '⏳' : s==='d' ? '✓' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>' }
+function paintMarks(){ $$('#results .dl').forEach(b=>{ const s=savedState(b.dataset.id); b.classList.toggle('done', !!s); b.innerHTML=markHtml(b.dataset.id) }) }
+function renderResults(){
+  const n=F.items.length;
+  $('#resInfo').textContent = F.loading && !n ? `Searching “${F.q}”…` : n ? `${n} results for “${F.q}”` : '';
+  let h = F.items.map((r,i)=>`<div class="res" data-i="${i}">
+      <div class="thumb ${r.isShort?'short':''}"><img src="${esc(r.thumb)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">${r.isShort?'<span class="badge short">SHORT</span>':''}${r.live?'<span class="badge" style="background:var(--red)">LIVE</span>':r.duration?`<span class="badge">${fmtDur(r.duration)}</span>`:''}</div>
+      <div class="info"><div class="t">${esc(r.title)}</div><div class="m">${esc(r.channel)}${r.views?' · '+fmtNum(r.views)+' views':''}</div></div>
+      <button class="dl ${savedState(r.id)?'done':''}" data-id="${r.id}" aria-label="Download">${markHtml(r.id)}</button></div>`).join('');
+  if (F.loading) h += Array.from({length: n?2:5},()=>`<div class="res"><div class="thumb"></div><div class="info"><div class="skel" style="width:90%"></div><div class="skel" style="width:60%;margin-top:8px"></div></div></div>`).join('');
+  if (F.err) h += `<div class="card"><div class="err">😕 ${esc(F.err)}</div><button class="mini hot" id="sRetry" style="margin-top:10px">Try again</button></div>`;
+  if (!F.loading && !F.err && !n) h += `<div class="empty"><div class="big">🔍</div><div>Nothing found. Try other words or another length.</div></div>`;
+  $('#results').innerHTML = h;
+  $('#more').classList.toggle('hide', F.loading || F.done || !n || !!F.err);
+  const rt=$('#sRetry'); if (rt) rt.onclick=()=>fetchPage();
+  $$('#results .res[data-i]').forEach(el=>el.onclick=e=>{
+    const r=F.items[+el.dataset.i];
+    if (e.target.closest('.dl')){ quickGrab(r, e.target.closest('.dl')); return }
+    openResult(r);
+  });
+}
+function quickGrab(r, btn, kind){
+  const st = savedState(r.id);
+  if (st==='q'){ toast('Already in the queue'); return }
+  if (st==='d' && btn && btn.dataset.sure!=='1'){ btn.dataset.sure='1'; toast('Already saved. Tap again to save another copy'); setTimeout(()=>{ if(btn) btn.dataset.sure='' },3000); return }
+  const k = kind || 'video';
+  TN.enqueue(JSON.stringify({url:r.url, kind:k, quality:S.quality, audioFormat:S.audio, subs:S.subs&&k==='video', sponsor:S.sponsor, playlist:false, title:r.title, thumb:r.thumb}));
+  if (btn) flyEgg(btn);
+  toast(k==='audio' ? '🎧 Saving the audio' : '🥚 Added to the queue');
+  pullJobs(); paintMarks();
+}
+function openResult(r){
+  const player = DESK ? `<img src="https://i.ytimg.com/vi/${r.id}/hqdefault.jpg" referrerpolicy="no-referrer">`
+    : `<iframe src="https://www.youtube-nocookie.com/embed/${r.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  $('#sheetBody').innerHTML = `<div class="player">${player}</div>
+    <div style="font-weight:800;font-size:16.5px;line-height:1.3;margin:0 4px">${esc(r.title)}</div>
+    <div class="small muted" style="margin:4px 4px 0">${esc(r.channel)}${r.views?' · '+fmtNum(r.views)+' views':''}${r.duration?' · '+fmtDur(r.duration):''}</div>
+    <div class="sacts">
+      <button class="mini hot" data-a="v">⬇ Save video</button>
+      <button class="mini" data-a="a">🎧 Save audio only</button>
+      <button class="mini" data-a="n">📝 Key takeaways</button>
+      <button class="mini" data-a="y">↗ ${DESK?'Watch on YouTube':'Open in YouTube'}</button>
+    </div>
+    <p class="small muted" style="margin:12px 4px 0">${DESK?'Preview plays on YouTube in your browser.':'If the preview does not play, tap Open in YouTube.'} Video saves at your default quality (${S.quality==='best'?'Best':S.quality==='2160'?'4K':S.quality+'p'}).</p>`;
+  $('#sheet').classList.add('tall'); openSheet();
+  $$('#sheetBody .sacts button').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.a;
+    if (a==='v'||a==='a'){ quickGrab(r, b, a==='a'?'audio':'video'); closeSheet() }
+    if (a==='n') openNotes(r);
+    if (a==='y') TN.openUrl(r.url);
+  });
+}
+
+/* ---------------- Key takeaways (picked from the talk's own words) ---------------- */
+const NT = { reqId:'', cur:null, data:null };
+function openNotes(v){
+  NT.cur = v; NT.data = null; NT.lines = null; NT.pendingClaude = false;
+  const saved = store.get('notes_'+v.id, null);
+  if (saved){ NT.data = saved; renderNotes(); return }
+  $('#sheetBody').innerHTML = `<div style="font-weight:800;font-size:16.5px;margin:0 4px 10px">📝 ${esc(v.title||'Key takeaways')}</div>
+    <div class="row" style="margin:6px 4px"><div class="dot spin"></div><span class="small muted">Reading the talk's captions and chapters…</span></div>
+    <div class="skel" style="width:95%;margin:14px 4px 0"></div><div class="skel" style="width:80%;margin:8px 4px"></div><div class="skel" style="width:88%;margin:8px 4px"></div>`;
+  $('#sheet').classList.add('tall'); openSheet();
+  NT.reqId = 'n'+(++S.probeId);
+  TN.notes(NT.reqId, v.url);
+}
+function onNotes(ev){
+  if (ev.reqId!==NT.reqId) return;
+  if (!ev.ok && NT.pendingClaude){ NT.pendingClaude=false; claudeGo(NT.data, []); return }
+  if (!ev.ok){
+    $('#sheetBody').innerHTML = `<div class="err" style="margin:6px 4px">😕 ${esc(ev.error)}</div><button class="mini hot" id="nRetry" style="margin:10px 4px">Try again</button>`;
+    $('#nRetry').onclick=()=>{ store.set('notes_'+NT.cur.id, null); openNotes(NT.cur) };
+    return;
+  }
+  const lines = parseVtt(ev.vtt||'');
+  if (NT.pendingClaude){ NT.pendingClaude=false; NT.lines=lines; claudeGo(NT.data||takeaways(lines, ev), lines); return }
+  const d = takeaways(lines, ev);
+  d.when = Date.now(); d.url = NT.cur.url;
+  NT.data = d; NT.lines = lines;
+  store.set('notes_'+(ev.id||NT.cur.id), d);
+  if ($('#sheet').classList.contains('on')) renderNotes();
+}
+function renderNotes(){
+  const d=NT.data, v=NT.cur; if (!d) return;
+  $('#sheet').classList.add('tall'); if (!$('#sheet').classList.contains('on')) openSheet();
+  const id = v.id, at = t=>`https://www.youtube.com/watch?v=${id}&t=${Math.floor(t)}s`;
+  let h = `<div class="tk"><div style="font-weight:800;font-size:16.5px;line-height:1.3;margin:0 4px">📝 ${esc(d.title||v.title||'')}</div>
+    <div class="small muted" style="margin:4px 4px 0">${esc(d.channel||'')}${d.duration?' · '+fmtDur(d.duration):''}</div>`;
+  if (d.points.length){
+    h += `<h3>Key takeaways</h3>` + d.points.map(p=>`<button class="pt" data-t="${p.t}"><span class="ts">${fmtDur(p.t)||'0:00'}</span><span>${esc(p.text)}</span></button>`).join('');
+  }
+  if (d.tryIt){
+    h += `<h3>One thing to try at work</h3><div class="try">🎯 “${esc(d.tryIt.text)}”<div class="small muted" style="margin-top:6px">From ${fmtDur(d.tryIt.t)||'the start'} in the talk.</div></div>`;
+  }
+  if (d.chapters && d.chapters.length){
+    h += `<h3>Chapters</h3>` + d.chapters.slice(0,20).map(c=>`<button class="pt" data-t="${c.start}"><span class="ts">${fmtDur(c.start)||'0:00'}</span><span>${esc(c.title)}</span></button>`).join('');
+  }
+  if (d.ideas && d.ideas.length) h += `<h3>Big ideas</h3><div class="kw">${d.ideas.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`;
+  if (!d.points.length && !(d.chapters||[]).length){
+    h += `<h3>No captions</h3><p class="small muted" style="margin:0 4px">This video has no English or Hindi captions, so there are no takeaways to pick out.${d.desc?' Here is the start of its description:':''}</p>${d.desc?`<div class="pt" style="display:block;white-space:pre-wrap">${esc(d.desc)}</div>`:''}`;
+  }
+  h += `<h3>Practise it</h3><p class="small muted" style="margin:0 4px 8px">Record yourself for 60 seconds using ${d.tryIt?'the idea above':'one idea from this talk'}. Speak Up in your Rise app gives you a timer and keeps your reps.</p>
+    <div class="sacts"><button class="mini hot" data-a="practise">🎙 Practise it (60 s)</button><button class="mini" data-a="claude">✨ Deeper summary in Claude</button></div>
+    <p class="small muted" style="margin:12px 4px 0">${d.lang?`Picked automatically from the talk's own ${d.lang.startsWith('hi')?'Hindi':'English'} captions${d.auto?' (YouTube auto-captions, so wording may be rough)':''}. Tap a time to jump there on YouTube.`:'Taken from the video\'s chapters and description.'}</p>
+    <button class="mini" data-a="redo" style="margin:10px 4px 0">↻ Refresh</button></div>`;
+  $('#sheetBody').innerHTML = h;
+  $$('#sheetBody .pt[data-t]').forEach(b=>b.onclick=()=>TN.openUrl(at(+b.dataset.t)));
+  $$('#sheetBody [data-a]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.a;
+    if (a==='practise'){ if (d.tryIt && TN.copy) TN.copy(d.tryIt.text); TN.openUrl('https://sharanuvl1-png.github.io/rise/speak/#drill'); if (d.tryIt) toast('Technique copied. Paste it as your topic if you like') }
+    if (a==='claude') askClaude(d);
+    if (a==='redo'){ store.set('notes_'+id, null); openNotes(v) }
+  });
+}
+function claudeGo(d, lines){
+  const text = lines.map(l=>l.text).join(' ').slice(0, 60000);
+  const p = `Here is the transcript of the YouTube talk "${d.title}"${d.channel?' by '+d.channel:''} (${d.url}).\nI'm building my coaching, presenting, leadership and speaking skills. Please give me:\n1. Five key takeaways in plain words\n2. One thing to try at work this week\n3. A 60-second speaking drill to practise it\n\nTranscript:\n${text || '(no captions; please work from the title and link)'}`;
+  if (!TN.copy){ toast('Copy is not available here'); return }
+  TN.copy(p); toast('Transcript copied. Paste it into Claude'); TN.openUrl('https://claude.ai/new');
+}
+function askClaude(d){
+  if (NT.lines && NT.lines.length){ claudeGo(d, NT.lines); return }
+  toast('Getting the transcript…');
+  NT.pendingClaude = true; NT.reqId = 'n'+(++S.probeId);
+  TN.notes(NT.reqId, d.url);
+}
+
+function parseVtt(vtt){
+  const out=[]; if(!vtt) return out;
+  const recent=[];
+  const blocks = vtt.replace(/\r/g,'').split(/\n\n+/);
+  for (const b of blocks){
+    const m = b.match(/(\d+):(\d\d):(\d\d)[.,](\d+)\s+-->/) || b.match(/(\d\d):(\d\d)[.,](\d+)\s+-->/);
+    if (!m) continue;
+    const t = m.length===5 ? (+m[1])*3600+(+m[2])*60+(+m[3]) : (+m[1])*60+(+m[2]);
+    const lines = b.split('\n').slice(b.split('\n').findIndex(l=>l.includes('-->'))+1);
+    for (let l of lines){
+      l = l.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/\[(music|applause|laughter)\]/gi,'').replace(/\s+/g,' ').trim();
+      if (!l || recent.includes(l)) continue;
+      recent.push(l); if (recent.length>3) recent.shift();
+      out.push({t, text:l});
+    }
+  }
+  return out;
+}
+
+const STOP = new Set(("a about above after again against all also am an and any are aren't as at be because been before being below between both but by can can't cannot could couldn't did didn't do does doesn't doing don't down during each few for from further get gets getting go going gonna got had has have having he he's her here here's hers herself him himself his how i i'd i'll i'm i've if in into is isn't it it's its itself just know let's like little lot me more most much my myself no nor not now of off oh ok okay on once one only or other our ours ourselves out over own really right said same say says she she's should so some something such than that that's the their theirs them themselves then there there's these they they're thing things think this those through to too um uh under until up us very want was wasn't way we we're we've well were what what's when where which while who why will with won't would yeah yes you you'd you'll you're you've your yours yourself kind sort actually basically maybe mean people going make makes made see look thank thanks today talk video also even every still back").split(' '));
+const SPAM = /subscribe|like (this|the) video|sponsor|patreon|link in the description|notification bell|comment below|merch|promo code|discount code/i;
+const ACT_STRONG = /\b(next time|try (this|to|it)|practi[cs]e|ask yourself|i want you to|step one|first step|here's (a|the) (trick|tip|exercise)|the trick is|my tip|exercise|technique|start (by|with))\b/i;
+const ACT = /\b(next time|try|practi[cs]e|start (by|with)|ask (yourself|them|your)|instead of|make sure|before you|the trick|my tip|exercise|technique|step one|first step|you should|you need to|you have to|i want you to|remember to|focus on)\b/i;
+const CUE = /\b(the key|most important|the secret|the biggest|the real|what matters|the lesson|the point is|number one|the first|the second|the third|the goal|research shows|studies show|the best leaders|great leaders|always|never)\b/i;
+function words(s){ return (s.toLowerCase().match(/[a-z\u0900-\u097f']+/g)||[]) }
+function tidy(s){
+  s = s.replace(/\s+/g,' ').trim().replace(/^(and|so|but|uh|um|okay|now|then)\s+/i,'');
+  s = s.replace(/\bi\b/g,'I').replace(/\bi'(m|ve|ll|d)\b/g,"I'$1");
+  s = s.charAt(0).toUpperCase()+s.slice(1);
+  if (!/[.?!…]$/.test(s)) s += '…';
+  return s;
+}
+function takeaways(lines, ev){
+  const d = { title:ev.title||'', channel:ev.channel||'', duration:ev.duration||0, chapters:ev.chapters||[], lang:ev.lang||'', points:[], tryIt:null, ideas:[],
+    desc:(ev.description||'').split('\n').filter(l=>l.trim() && !/https?:\/\//.test(l) && !SPAM.test(l)).slice(0,8).join('\n').slice(0,700) };
+  if (!lines.length) return d;
+  const all = lines.map(l=>l.text).join(' ');
+  const punct = (all.match(/[.?!]/g)||[]).length / Math.max(1, words(all).length);
+  d.auto = punct < 0.02;
+  // Build segments: real sentences if the captions have punctuation, else ~24-word windows.
+  const segs=[];
+  if (!d.auto){
+    let buf='', t0=null;
+    for (const l of lines){
+      for (const part of l.text.split(/(?<=[.?!])\s+/)){
+        if (t0==null) t0=l.t; buf += (buf?' ':'')+part;
+        if (/[.?!]$/.test(part) && words(buf).length>=8){ segs.push({t:t0,text:buf}); buf=''; t0=null }
+        else if (words(buf).length>45){ segs.push({t:t0,text:buf}); buf=''; t0=null }
+      }
+    }
+    if (buf && words(buf).length>=8) segs.push({t:t0,text:buf});
+  } else {
+    let buf=[], t0=null;
+    for (const l of lines){ if (t0==null) t0=l.t; buf.push(l.text); if (words(buf.join(' ')).length>=24){ segs.push({t:t0,text:buf.join(' ')}); buf=[]; t0=null } }
+    if (buf.length && words(buf.join(' ')).length>=10) segs.push({t:t0,text:buf.join(' ')});
+  }
+  // Word importance across the whole talk.
+  const freq = {};
+  for (const w of words(all)) if (w.length>2 && !STOP.has(w)) freq[w]=(freq[w]||0)+1;
+  const title = new Set(words(d.title).filter(w=>!STOP.has(w)));
+  const score = s=>{
+    if (SPAM.test(s.text)) return -1;
+    const ws = words(s.text), uniq=[...new Set(ws.filter(w=>w.length>2 && !STOP.has(w)))];
+    if (ws.length<8) return -1;
+    let sc = uniq.reduce((a,w)=>a+Math.log(1+(freq[w]||0)) + (title.has(w)?1.5:0), 0) / Math.sqrt(ws.length);
+    if (CUE.test(s.text)) sc *= 1.35;
+    return sc;
+  };
+  segs.forEach(s=>s.sc=score(s));
+  const total = d.duration || (segs.length ? segs[segs.length-1].t+30 : 1);
+  // Skip the first and last bits (intros and outros), then take the best line from each part of the talk.
+  const body = segs.filter(s=>s.sc>0 && s.t>=Math.min(45,total*0.04) && s.t<=total*0.97);
+  const pool = body.length>=5 ? body : segs.filter(s=>s.sc>0);
+  const N = Math.min(5, pool.length);
+  for (let k=0;k<N;k++){
+    const a=total*k/N, b=total*(k+1)/N;
+    const best = pool.filter(s=>s.t>=a && s.t<b).sort((x,y)=>y.sc-x.sc)[0];
+    if (best) d.points.push(best);
+  }
+  if (d.points.length<N) pool.slice().sort((x,y)=>y.sc-x.sc).forEach(s=>{ if (d.points.length<N && !d.points.includes(s)) d.points.push(s) });
+  d.points.sort((x,y)=>x.t-y.t);
+  const best = re => pool.filter(s=>re.test(s.text)).sort((x,y)=>(d.points.includes(x)-d.points.includes(y)) || (y.sc-x.sc))[0];
+  const tryIt = best(ACT_STRONG) || best(ACT);
+  if (tryIt){
+    // Start at the action words ("next time…", "try…") so it reads like advice.
+    const m = tryIt.text.match(ACT_STRONG) || tryIt.text.match(ACT); let txt = tryIt.text;
+    if (m && m.index>0){ const cut = tryIt.text.slice(m.index); if (words(cut).length>=7) txt = cut }
+    d.tryIt = {t:tryIt.t, text:tidy(txt)};
+  }
+  d.points = d.points.map(s=>({t:s.t, text:tidy(s.text)}));
+  // Big ideas: the phrases the speaker keeps coming back to.
+  const bi={}, ws=words(all);
+  for (let i=0;i<ws.length-1;i++){ const a=ws[i], b=ws[i+1]; if (a.length>2&&b.length>2&&!STOP.has(a)&&!STOP.has(b)){ const k=a+' '+b; bi[k]=(bi[k]||0)+1 } }
+  const big = Object.entries(bi).filter(([,n])=>n>=3).sort((x,y)=>y[1]-x[1]).slice(0,6).map(([k])=>k);
+  const uni = Object.entries(freq).filter(([w,n])=>n>=4 && w.length>3 && !big.some(b=>b.includes(w))).sort((x,y)=>y[1]-x[1]).slice(0, Math.max(0,8-big.length)).map(([w])=>w);
+  d.ideas = [...big, ...uni].slice(0,8);
+  return d;
+}
+
 /* ---------------- Start ---------------- */
 const h=new Date().getHours();
 $('#hello').textContent = h<12 ? 'Good morning! What are we saving?' : h<17 ? 'What are we saving today?' : 'Evening! What are we saving?';
@@ -857,6 +1205,12 @@ function makeDemo(){
     jobs:()=>JSON.stringify(jobs), library:()=>JSON.stringify(lib), deleteItem:()=>true, forget(){},
     open(){}, share(){}, openUrl(){}, toast:m=>toast(m), version:()=>'1.0 (preview)',
     clouds:()=>JSON.stringify({auto:demoCloud,list:[{id:'gdrive',name:'Google Drive',installed:true},{id:'onedrive',name:'OneDrive',installed:true}]}),
+    search(id,url,a,b){ const T=['Executive presence: how to command the room','The GROW model for coaching conversations','How to start a presentation in 30 seconds','Storytelling for leaders: the 3-act talk','Speak with confidence when put on the spot','Giving feedback that lands'];
+      setTimeout(()=>tnEvent({type:'search',reqId:id,ok:true,items:a>40?[]:T.map((t,i)=>({id:('demo'+a+'x'+i+'zzzzzzz').slice(0,11),url:'https://www.youtube.com/watch?v=demo'+i,title:t,channel:['Leadership Lab','Coach Academy','Speak Well'][i%3],duration:[642,1580,214,1120,488,903][i],views:[1200000,340000,88000,2100000,56000,410000][i],isShort:false,thumb:thumb(['#1e3c72','#c0392b','#0f9b8e','#3a1c71'][i%4],['#2a5298','#f39c12','#f9d423','#d76d77'][i%4])}))}),600) },
+    notes(id,url){ const L=['so the first thing great leaders do is pause before they answer','research shows people judge your executive presence in the first seven seconds','the key is to lead with the headline then give two reasons','next time you are in a meeting try this pause for two seconds then say the headline first','storytelling works because it gives the listener a reason to care','the most important part of feedback is being specific about the behaviour','ask yourself what does this audience need to decide today','and remember to slow down your pace when the stakes are high'];
+      let v='WEBVTT\n\n'; L.forEach((l,i)=>{ const t=60+i*140; v+=`00:${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}.000 --> 00:${String(Math.floor((t+4)/60)).padStart(2,'0')}:${String((t+4)%60).padStart(2,'0')}.000\n${l}\n\n` });
+      setTimeout(()=>tnEvent({type:'notes',reqId:id,ok:true,id:'demo',title:'Executive presence: how to command the room',channel:'Leadership Lab',duration:1200,description:'A talk on presence.',chapters:[{start:0,title:'Intro'},{start:300,title:'The first seven seconds'},{start:800,title:'Headline first'}],lang:'en',vtt:v}),700) },
+    copy(){},
     setCloudAuto(v){ demoCloud=v }, toCloud(id){ toast('Opening '+(id==='gdrive'?'Google Drive':'OneDrive')+'…'); return true }
   };
 }
